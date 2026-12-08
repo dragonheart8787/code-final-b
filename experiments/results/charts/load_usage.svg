@@ -1,46 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="420" viewBox="0 0 1020 420">
 <rect width="100%" height="100%" fill="#ffffff"/>
 <text x="20.0" y="24.0" font-family="Segoe UI, Arial, sans-serif" font-size="17" text-anchor="start" fill="#222222">Total usage vs. load</text>
-<rect x="20" y="36" width="11" height="11" fill="#444444"/>
-<text x="35.0" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">teacher</text>
-<rect x="125" y="36" width="11" height="11" fill="#e6550d"/>
-<text x="140.0" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">fcfs</text>
-<rect x="230" y="36" width="11" height="11" fill="#3182bd"/>
-<text x="245.0" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">nearest</text>
-<rect x="335" y="36" width="11" height="11" fill="#9e9ac8"/>
-<text x="350.0" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">scan</text>
-<rect x="440" y="36" width="11" height="11" fill="#756bb1"/>
-<text x="455.0" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">look</text>
-<rect x="545" y="36" width="11" height="11" fill="#31a354"/>
-<text x="560.0" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">cost</text>
-<rect x="650" y="36" width="11" height="11" fill="#8c6d31"/>
-<text x="665.0" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">predictive</text>
-<rect x="755" y="36" width="11" height="11" fill="#d62728"/>
-<text x="770.0" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">adaptive</text>
-<line x1="70" y1="370.0" x2="870" y2="370.0" stroke="#ddd"/>
+<rect x="20" y="36" width="11" height="11" fill="#111111"/>
+<text x="35.0" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">Teacher or_unloading</text>
+<rect x="176.0" y="36" width="11" height="11" fill="#a0a0a0"/>
+<text x="191.0" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">Teacher designated_only</text>
+<rect x="351.20000000000005" y="36" width="11" height="11" fill="#e6550d"/>
+<text x="366.2" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">fcfs</text>
+<rect x="404.80000000000007" y="36" width="11" height="11" fill="#3182bd"/>
+<text x="419.8" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">nearest</text>
+<rect x="477.6000000000001" y="36" width="11" height="11" fill="#9e9ac8"/>
+<text x="492.6" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">scan</text>
+<rect x="531.2" y="36" width="11" height="11" fill="#756bb1"/>
+<text x="546.2" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">look</text>
+<rect x="584.8000000000001" y="36" width="11" height="11" fill="#31a354"/>
+<text x="599.8" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">cost</text>
+<rect x="638.4000000000001" y="36" width="11" height="11" fill="#8c6d31"/>
+<text x="653.4" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">predictive</text>
+<rect x="730.4000000000001" y="36" width="11" height="11" fill="#d62728"/>
+<text x="745.4" y="46.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">adaptive</text>
+<line x1="70" y1="370.0" x2="990" y2="370.0" stroke="#ddd"/>
 <text x="64.0" y="374.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="end" fill="#222222">0</text>
-<line x1="70" y1="295.0" x2="870" y2="295.0" stroke="#ddd"/>
-<text x="64.0" y="299.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="end" fill="#222222">26603</text>
-<line x1="70" y1="220.0" x2="870" y2="220.0" stroke="#ddd"/>
-<text x="64.0" y="224.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="end" fill="#222222">53205</text>
-<line x1="70" y1="145.0" x2="870" y2="145.0" stroke="#ddd"/>
-<text x="64.0" y="149.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="end" fill="#222222">79808</text>
-<line x1="70" y1="70.0" x2="870" y2="70.0" stroke="#ddd"/>
-<text x="64.0" y="74.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="end" fill="#222222">106410</text>
-<text x="150.0" y="388.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#222222">10%</text>
-<text x="270.0" y="388.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#222222">25%</text>
-<text x="390.0" y="388.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#222222">40%</text>
-<text x="510.0" y="388.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#222222">55%</text>
-<text x="630.0" y="388.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#222222">70%</text>
-<text x="750.0" y="388.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#222222">85%</text>
-<text x="870.0" y="388.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#222222">100%</text>
-<text x="450.0" y="410.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#222222">chance per tick of 0-2 arrivals at 1F (teacher traffic = 100%)</text>
-<polyline points="150.0,264.2 270.0,181.1 390.0,172.8 510.0,169.6 630.0,170.9 750.0,172.2 870.0,172.0" fill="none" stroke="#444444" stroke-width="2"/>
-<polyline points="150.0,239.3 270.0,159.4 390.0,71.5 510.0,70.9 630.0,70.7 750.0,70.4 870.0,70.0" fill="none" stroke="#e6550d" stroke-width="2"/>
-<polyline points="150.0,251.1 270.0,173.8 390.0,109.6 510.0,109.6 630.0,106.3 750.0,109.4 870.0,108.8" fill="none" stroke="#3182bd" stroke-width="2"/>
-<polyline points="150.0,234.1 270.0,168.5 390.0,106.1 510.0,106.2 630.0,106.2 750.0,106.0 870.0,104.8" fill="none" stroke="#9e9ac8" stroke-width="2"/>
-<polyline points="150.0,247.9 270.0,173.4 390.0,108.7 510.0,107.5 630.0,106.9 750.0,108.2 870.0,108.3" fill="none" stroke="#756bb1" stroke-width="2"/>
-<polyline points="150.0,246.2 270.0,174.0 390.0,108.4 510.0,108.9 630.0,107.3 750.0,107.4 870.0,107.2" fill="none" stroke="#31a354" stroke-width="2"/>
-<polyline points="150.0,236.5 270.0,173.3 390.0,108.2 510.0,108.3 630.0,107.4 750.0,106.5 870.0,106.7" fill="none" stroke="#8c6d31" stroke-width="2"/>
-<polyline points="150.0,237.4 270.0,173.6 390.0,107.4 510.0,108.4 630.0,107.7 750.0,108.6 870.0,106.6" fill="none" stroke="#d62728" stroke-width="2"/>
+<line x1="70" y1="295.0" x2="990" y2="295.0" stroke="#ddd"/>
+<text x="64.0" y="299.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="end" fill="#222222">26562</text>
+<line x1="70" y1="220.0" x2="990" y2="220.0" stroke="#ddd"/>
+<text x="64.0" y="224.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="end" fill="#222222">53124</text>
+<line x1="70" y1="145.0" x2="990" y2="145.0" stroke="#ddd"/>
+<text x="64.0" y="149.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="end" fill="#222222">79685</text>
+<line x1="70" y1="70.0" x2="990" y2="70.0" stroke="#ddd"/>
+<text x="64.0" y="74.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="end" fill="#222222">106247</text>
+<text x="162.0" y="388.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#222222">10%</text>
+<text x="300.0" y="388.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#222222">25%</text>
+<text x="438.0" y="388.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#222222">40%</text>
+<text x="576.0" y="388.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#222222">55%</text>
+<text x="714.0" y="388.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#222222">70%</text>
+<text x="852.0" y="388.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#222222">85%</text>
+<text x="990.0" y="388.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#222222">100%</text>
+<text x="510.0" y="410.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="middle" fill="#222222">chance per tick of 0-2 arrivals at 1F (teacher traffic = 100%)</text>
+<polyline points="162.0,255.7 300.0,171.7 438.0,107.8 576.0,106.6 714.0,108.0 852.0,108.7 990.0,107.0" fill="none" stroke="#111111" stroke-width="2"/>
+<polyline points="162.0,264.1 300.0,178.0 438.0,170.7 576.0,168.7 714.0,172.3 852.0,170.0 990.0,171.9" fill="none" stroke="#a0a0a0" stroke-width="2"/>
+<polyline points="162.0,239.5 300.0,155.6 438.0,71.5 576.0,70.4 714.0,70.2 852.0,70.4 990.0,70.0" fill="none" stroke="#e6550d" stroke-width="2"/>
+<polyline points="162.0,250.7 300.0,171.3 438.0,107.8 576.0,107.4 714.0,106.4 852.0,105.6 990.0,106.5" fill="none" stroke="#3182bd" stroke-width="2"/>
+<polyline points="162.0,234.8 300.0,166.6 438.0,106.3 576.0,105.7 714.0,105.0 852.0,105.6 990.0,104.8" fill="none" stroke="#9e9ac8" stroke-width="2"/>
+<polyline points="162.0,247.1 300.0,170.4 438.0,110.8 576.0,106.8 714.0,105.7 852.0,106.4 990.0,106.1" fill="none" stroke="#756bb1" stroke-width="2"/>
+<polyline points="162.0,246.2 300.0,171.3 438.0,108.1 576.0,106.0 714.0,106.5 852.0,106.2 990.0,107.5" fill="none" stroke="#31a354" stroke-width="2"/>
+<polyline points="162.0,236.1 300.0,170.7 438.0,107.6 576.0,108.3 714.0,105.1 852.0,107.5 990.0,106.9" fill="none" stroke="#8c6d31" stroke-width="2"/>
+<polyline points="162.0,237.1 300.0,171.4 438.0,108.7 576.0,106.3 714.0,106.5 852.0,107.4 990.0,106.1" fill="none" stroke="#d62728" stroke-width="2"/>
 </svg>
