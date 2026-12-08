@@ -261,3 +261,43 @@ TEST(dispatch, switching_algorithm_keeps_every_passenger) {
     CHECK(drains(sim, 6000));
     CHECK_EQ(sim.stats().spawned, sim.stats().exited);
 }
+
+TEST(dispatch, no_car_stands_still_with_work_and_no_call_is_forgotten) {
+    // A dispatcher defect of this kind would silently distort every benchmark.
+    for (AlgorithmId algorithm : kAll) {
+        for (ScenarioId scenario : {ScenarioId::Normal, ScenarioId::Low, ScenarioId::Lunch,
+                                    ScenarioId::Failure}) {
+            Simulation sim(scenarioConfig(scenario, algorithm, 31));
+            for (int t = 0; t < 3000; ++t) {
+                sim.step();
+                int usable = 0;
+                for (const Elevator& e : sim.elevators()) {
+                    if (!e.inService()) continue;
+                    usable += e.hasSpace() ? 1 : 0;
+                    const FloorMask work = targetMask(sim, e.id);
+                    if (e.state == ElevatorState::Idle && work != 0) {
+                        CHECK((work & floorBit(e.floor)) != 0);  // opens next tick
+                    }
+                }
+                int waitingFloors = 0;
+                int assigned = 0;
+                int heldByOpenDoors = 0;  // call already emptied, doors still open there
+                for (int f = 0; f < kFloors; ++f) {
+                    const int car = sim.hallAssignee(f);
+                    if (sim.queue(f).empty()) {
+                        heldByOpenDoors += car >= 0 ? 1 : 0;
+                        continue;
+                    }
+                    ++waitingFloors;
+                    assigned += car >= 0 ? 1 : 0;
+                }
+                // FCFS gives each car at most one call; the others assign every call.
+                const int expected = usable == 0 ? 0
+                                     : algorithm == AlgorithmId::Fcfs
+                                         ? std::min(waitingFloors, usable - heldByOpenDoors)
+                                         : waitingFloors;
+                CHECK(assigned >= expected);
+            }
+        }
+    }
+}

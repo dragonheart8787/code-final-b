@@ -1,6 +1,6 @@
 // System invariants (checked every tick unless disabled) and a state hash used
 // to prove that two runs are identical.
-#include <set>
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -45,7 +45,9 @@ std::string Simulation::checkInvariants() const {
         }
     }
 
-    std::set<std::uint64_t> ids;
+    // A sorted vector instead of std::set: one allocation per check, not one per person.
+    std::vector<std::uint64_t> ids;
+    ids.reserve(pool_.size());
     int live = 0;
     for (std::size_t slot = 0; slot < pool_.size(); ++slot) {
         const Passenger& p = pool_[slot];
@@ -54,7 +56,7 @@ std::string Simulation::checkInvariants() const {
             continue;
         }
         ++live;
-        if (!ids.insert(p.id).second) return "duplicate passenger id";
+        ids.push_back(p.id);
         if (p.totalWaitingTime < 0 || p.totalTravelTime < 0) return "negative accumulated time";
         if (p.state == PassengerState::Staying) {
             ++stayingFound;
@@ -64,6 +66,8 @@ std::string Simulation::checkInvariants() const {
             return "passenger must be in exactly one queue or elevator";
         }
     }
+    std::sort(ids.begin(), ids.end());
+    if (std::adjacent_find(ids.begin(), ids.end()) != ids.end()) return "duplicate passenger id";
     if (live != active_) return "active passenger count mismatch";
     if (stayingFound != stayingTotal() || stayingPerFloor != staying_)
         return "staying count mismatch";

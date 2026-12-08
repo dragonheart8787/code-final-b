@@ -88,6 +88,9 @@ add_executable(elevate_cli src/cli_main.cpp)
 target_compile_definitions(elevate_cli PRIVATE ELEVATE_GIT_COMMIT="${ELEVATE_GIT_COMMIT}")
 target_link_libraries(elevate_cli PRIVATE elevate_screens elevate_options)
 
+add_executable(elevate_perf benchmarks/perf_main.cpp)
+target_link_libraries(elevate_perf PRIVATE elevate_core elevate_options)
+
 if(ELEVATE_BUILD_UI)
     include(cmake/Curses.cmake)
 endif()
@@ -107,9 +110,10 @@ if(BUILD_TESTING)
         tests/test_dispatch.cpp
         tests/test_system.cpp
         tests/test_ui.cpp
+        tests/test_experiments.cpp
     )
     target_link_libraries(elevate_tests PRIVATE elevate_screens elevate_options)
-    foreach(suite basics dispatch system ui)
+    foreach(suite basics dispatch system ui experiments)
         add_test(NAME ${suite} COMMAND elevate_tests ${suite})
         set_tests_properties(${suite} PROPERTIES TIMEOUT 900)
     endforeach()
