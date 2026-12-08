@@ -28,8 +28,10 @@ public:
             for (const Elevator& e : sim.elevators()) {
                 if (!e.inService() || !e.hasSpace()) continue;
                 const long long distance = std::abs(e.floor - floor);
+                // 1F tie on usage: a car standing at 1F beats one elsewhere or between floors.
+                const long long away = e.floor == kLobby && !e.betweenFloors() ? 0 : 1;
                 const auto key = floor == kLobby
-                                     ? std::make_tuple(e.totalUsage, 0LL, e.id)
+                                     ? std::make_tuple(e.totalUsage, away, e.id)
                                      : std::make_tuple(distance, e.totalUsage, e.id);
                 if (best < 0 || key < bestKey) {
                     best = e.id;

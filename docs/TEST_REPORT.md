@@ -1,24 +1,24 @@
 # 測試報告
 
-以下都是實際執行的結果（2026-12-08，加入 `lobbyBoardingRule` 之後重跑）。
+以下都是實際執行的結果（2026-12-09，修改 1F 同分處理之後重跑；個別列另有註明者除外）。
 
 ## 環境與結果
 
 | 建置 | 工具 | 結果 |
 |---|---|---|
 | Windows 11、Release、`/W4`（開發時另開 `/WX`） | MSVC 19.51、CMake 4.4.2、PDCurses 3.9 | 6/6 套件通過 |
-| Windows、MSVC AddressSanitizer | 同上 | 82/82，無 ASan 訊息 |
+| Windows、MSVC AddressSanitizer | 同上 | 83/83，無 ASan 訊息 |
 | Linux（WSL Ubuntu）、`-Werror` | g++ 15.2、CMake 4.2.3、ncurses 6.6 | 6/6 套件通過 |
 | Linux、ASan + UBSan（含 LeakSanitizer） | 同上 | 6/6 套件通過，無 sanitizer 訊息 |
 | GitHub Actions | ubuntu-latest、windows-latest、無 curses、sanitizers | 見 repo 的 Actions 頁面 |
 
-合計 **82 個測試、118,321 項檢查，0 失敗**。
+合計 **83 個測試、118,285 項檢查，0 失敗**（部分檢查數隨模擬軌跡而變）。
 
 | 套件 | 測試數 | 檢查數 | 內容 |
 |---|---|---|---|
-| basics | 21 | 19,479 | 老師基本規格、統計公式、設定驗證 |
-| dispatch | 19 | 96,376 | 派車規則、各演算法、故障、無停滯與無遺漏呼叫 |
-| system | 17 | 1,976 | 重現性、干預、存讀檔、state hash、壓力、400 組隨機設定 |
+| basics | 21 | 19,427 | 老師基本規格、統計公式、設定驗證 |
+| dispatch | 20 | 96,390 | 派車規則、各演算法、故障、無停滯與無遺漏呼叫 |
+| system | 17 | 1,978 | 重現性、干預、存讀檔、state hash、壓力、400 組隨機設定 |
 | ui | 11 | 263 | 版面（多種尺寸）、按鍵、暫停／速度不影響結果 |
 | experiments | 10 | 223 | 情境、需求公平性、兩種 Teacher 比較、統計量、最佳化器、匯出 |
 | golden | 4 | 4 | 黃金軌跡（Claude Code 事先推導期望值） |
@@ -59,6 +59,7 @@
 | 150 人上限 | `basics.population_cap_of_150_stops_arrivals` |
 | 開門時間、使用量、等待統計 | `basics.door_time…`、`basics.usage_adds…`、`basics.waiting_time…` |
 | 調度情境（16.2） | `dispatch.*` |
+| 1F 使用量同分時，停在 1F 的車優先 | `dispatch.lobby_usage_tie_prefers_car_standing_at_lobby` |
 | 系統不變量（16.3） | 每個 `step()` 內檢查；違反即拋例外使測試失敗 |
 | 零乘客、完整生命週期、150 人 | `system.zero_passengers`、`system.single_passenger…`、`system.full_house…` |
 | 重現性、存讀檔 | `system.same_seed…`、`system.save_and_load_continue_identically` |
@@ -99,6 +100,7 @@
 | 容量、使用量測試 | 測試沒考慮乘客停留後會再搭乘 | 修正測試設定 |
 | 生命週期測試 | 電梯剛好在同層時，乘客同回合登梯，看不到 WAITING | 修正期望值並記入 ASSUMPTIONS B9 |
 | FCFS 指派檢查 | 門開著、保留已清空呼叫的車仍算忙碌 | 修正期望值 |
+| 1F 同分重現測試（Classic、seed 1、tick 19） | 1F 比較鍵只比車號，任務給了剛離開 1F 的 E2（預期 E3） | 先確認失敗，再改 `TeacherStrategy::assign`；其他期望值未修改 |
 
 ## 沒有涵蓋的部分
 

@@ -70,6 +70,26 @@ TEST(dispatch, lobby_uses_lowest_usage_even_when_it_is_far_away) {
     CHECK_EQ(sim.passenger(slot).elevator, 2);
 }
 
+// Classic Mode, seed 1, tick 19: E2 has just left 1F (usage not counted yet, still
+// 0) and E3 stands idle at 1F (usage 0). The 1F call must go to E3.
+TEST(dispatch, lobby_usage_tie_prefers_car_standing_at_lobby) {
+    Simulation sim(classicConfig(1));
+    sim.run(19);
+    const Elevator& leaving = sim.elevator(1);
+    const Elevator& standing = sim.elevator(2);
+    // The situation itself.
+    CHECK_EQ(leaving.floor, kLobby);
+    CHECK(leaving.betweenFloors());
+    CHECK_EQ(leaving.totalUsage, 0);
+    CHECK_EQ(standing.floor, kLobby);
+    CHECK(!standing.betweenFloors());
+    CHECK_EQ(standing.totalUsage, 0);
+    CHECK(sim.elevator(0).totalUsage > 0);
+    CHECK(!sim.queue(kLobby).empty());
+    // The rule.
+    CHECK_EQ(sim.hallAssignee(kLobby), 2);
+}
+
 TEST(dispatch, full_nearest_car_is_not_eligible) {
     SimulationConfig c = quiet();
     c.building.elevators = 2;
