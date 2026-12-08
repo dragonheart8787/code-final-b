@@ -15,7 +15,7 @@
 
 ## 1. 結論摘要
 
-1. 審查意見成立。五個壅塞情境中，B3 占兩個基準差距的 **97%～100%**（預先登記的判定
+1. AI 審查（claude.ai 上的另一個 Claude 對話，非人類審查）的意見成立。五個壅塞情境中，B3 占兩個基準差距的 **97%～100%**（預先登記的判定
    全部為「支持」）。
 2. **相對 Teacher or_unloading，壅塞情境下其他策略幾乎沒有優勢**：normal、lunch、
    overload 中除 FCFS（normal、overload 約 +9.5%）外都沒有實質改善；morning、failure
