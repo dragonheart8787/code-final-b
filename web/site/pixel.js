@@ -90,8 +90,11 @@ window.Pixel = (function () {
         h = Math.imul(h ^ (h >>> 15), 0x735a2d97);
         return (h ^ (h >>> 15)) >>> 0;
     }
-    function look(id) {
-        let h = hash(id);
+    // A fixed number of looks keeps the picture cache bounded in long runs.
+    const LOOKS = 96;
+    const variant = (id) => hash(id) % LOOKS;
+    function look(number) {
+        let h = hash(number);
         const pick = (list) => {
             const item = list[h % list.length];
             h = hash(h);
@@ -118,8 +121,9 @@ window.Pixel = (function () {
 
     const PERSON = { w: 13, h: 18 };
     function person(id) {
-        return sprite("p" + id, PERSON.w, PERSON.h, (ctx) => {
-            const p = look(id);
+        const v = variant(id);
+        return sprite("p" + v, PERSON.w, PERSON.h, (ctx) => {
+            const p = look(v);
             // legs and shoes
             if (p.extra === 4) {
                 box(ctx, 3, 11, 7, 3, p.shirt);
@@ -162,8 +166,9 @@ window.Pixel = (function () {
     // the destination floor.
     const BUST = { w: 7, h: 14 };
     function bust(id, symbol) {
-        return sprite("b" + id + symbol, BUST.w, BUST.h, (ctx) => {
-            const p = look(id);
+        const v = variant(id);
+        return sprite("b" + v + "/" + symbol, BUST.w, BUST.h, (ctx) => {
+            const p = look(v);
             box(ctx, 1, 0, 5, 2, p.hair);
             box(ctx, 1, 2, 5, 3, p.skin);
             if (p.style === 1 || p.style === 2) { box(ctx, 0, 1, 1, 5, p.hair); box(ctx, 6, 1, 1, 5, p.hair); }
