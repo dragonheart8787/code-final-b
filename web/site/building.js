@@ -291,7 +291,7 @@ window.BuildingView = (function () {
                 drawStaying(floor, f);
                 drawQueue(s, floor, f);
                 const lampX = g.compact ? 2 : g.left + 3;
-                const lampY = g.compact ? y - g.floorH / 2 - 2 : y - 11;
+                const lampY = g.compact ? y - 16 : y - 11;
                 rect(layers.floors, lampX, lampY, g.compact ? 5 : 6, g.compact ? 5 : 6,
                     floor.waiting.length ? "lamp lit" : "lamp");
                 if (floor.assignee > 0) {
