@@ -43,9 +43,10 @@ AI 審查（claude.ai 上的另一個 Claude 對話，由使用者轉交；不�
 來自該對話；黃金軌跡的推導由 Claude Code 完成，不是人類手算。處理順序：
 
 1. 先提交預先登記（`c8d1b8a`，指標、新種子 4000–4029、判定方式）。
-2. 提交手算黃金軌跡（`de61e86`，當時只編譯、未執行）。提交後在舊程式上執行：軌跡 1、2
+2. 提交黃金軌跡（期望值由 Claude Code 依規則事先推導，非人類手算；`de61e86`，當時只編譯、
+   未執行）。提交後在舊程式上執行：軌跡 1、2
    完全相符；軌跡 3 不符 11 項，因為它描述尚未實作的新規則，而程式的實際值與同一註解中
-   手算的 `designated_only` 一致。沒有修改任何期望值。
+   事先推導的 `designated_only` 一致。沒有修改任何期望值。
 3. 實作 `lobbyBoardingRule`，新預設 `designated_or_unloading`。三條軌跡全部相符。
 
 **`system.classic_run_regression` 基準值改變的原因**：Classic Mode 的預設 1F 規則改了

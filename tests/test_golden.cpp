@@ -1,4 +1,5 @@
-// Golden trajectories computed BY HAND from the rules, before being executed.
+// Golden trajectories: Claude Code (an AI) derived the expected values from the rules and wrote
+// them down before the program was executed. They were not calculated by hand by a human.
 //
 // Rules used (docs/ARCHITECTURE.md, docs/ASSUMPTIONS.md):
 //   R1  tick order: stay expiry, movement and door timers, leaving/entering,
