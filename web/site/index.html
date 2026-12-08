@@ -6,17 +6,44 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Elevate 電梯調度模擬</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="sim.css">
 </head>
 <body>
 <header class="top">
-  <h1>Elevate</h1>
+  <div class="brand">
+    <span id="logo"></span>
+    <div>
+      <h1>ELEVATE</h1>
+      <p>電梯調度模擬</p>
+    </div>
+  </div>
+  <div id="live-bar" hidden>
+    <dl id="key-metrics"></dl>
+    <div class="controls" role="group" aria-label="播放控制">
+      <button type="button" id="pause"><span class="label">暫停</span></button>
+      <button type="button" id="step"><span class="label">單步</span></button>
+      <button type="button" id="slower"><span class="label">減速</span></button>
+      <output id="speed"></output>
+      <button type="button" id="faster"><span class="label">加速</span></button>
+      <button type="button" id="reset"><span class="label">重設</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="status">
+  <div id="flags" role="status">
+    <span id="flag-mode" class="tag"></span>
+    <span id="flag-run"></span>
+    <span id="flag-manual" class="tag alert" hidden>含人工干預</span>
+    <span id="flag-deviation" class="tag alert" hidden>偏離老師規格</span>
+  </div>
+  <p id="message" aria-live="polite"></p>
   <nav>
     <a href="index.html" aria-current="page">模擬</a>
     <a href="compare.html">比較結果</a>
     <a href="terms.html">條款與隱私</a>
   </nav>
-</header>
+</div>
 
 <noscript><p class="notice">本頁需要 JavaScript 與 WebAssembly 才能執行模擬。</p></noscript>
 
@@ -37,71 +64,103 @@
   </section>
 
   <div id="app" hidden>
-    <div id="flags" role="status">
-      <span id="flag-mode" class="tag"></span>
-      <span id="flag-run"></span>
-      <span id="flag-manual" class="tag alert" hidden>含人工干預</span>
-      <span id="flag-deviation" class="tag alert" hidden>偏離老師規格</span>
-    </div>
+    <aside class="side">
+      <section class="card">
+        <h2>電梯狀態</h2>
+        <div id="car-status"></div>
+      </section>
+      <section class="card">
+        <h2>調度策略</h2>
+        <select id="live-algorithm" aria-label="目前這次的調度策略"></select>
+        <button type="button" id="live-switch">切換</button>
+        <p id="live-note" class="legend"></p>
+      </section>
+      <div class="card menu">
+        <button type="button" data-page="ops">乘客與故障</button>
+        <button type="button" data-page="setup">設定</button>
+        <button type="button" data-page="data">詳細資料</button>
+        <button type="button" data-page="keys">鍵盤說明</button>
+      </div>
+      <ul id="deviations"></ul>
+      <p id="build"></p>
+    </aside>
 
     <div class="stage">
-      <div class="stage-main">
-        <div class="bar controls" role="group" aria-label="播放控制">
-          <button type="button" id="pause">暫停</button>
-          <button type="button" id="step">單步</button>
-          <button type="button" id="slower">減速</button>
-          <output id="speed"></output>
-          <button type="button" id="faster">加速</button>
-          <button type="button" id="reset">重設</button>
-        </div>
-        <p id="message" aria-live="polite"></p>
-        <div id="scene-box">
-          <svg id="scene" role="img" aria-label="大樓剖面圖"></svg>
-        </div>
-        <p class="legend">人形身上的字是目的樓層（A、B、C 代表 AF、BF、CF）。左側方塊燈亮起代表該層有人候梯，
-          旁邊的 E 是負責的電梯，停 是停留人數。井道裡的小方塊是車內乘客要到的樓層。
-          車廂顯示器依序為目前樓層、方向、載客數（A 代表 10）。</p>
+      <div id="scene-box">
+        <canvas id="scene-back" aria-hidden="true"></canvas>
+        <svg id="scene" role="img" aria-label="大樓剖面圖"></svg>
       </div>
 
-      <div class="stage-side">
-        <table id="key-metrics" class="pairs"><tbody></tbody></table>
-        <ul id="deviations"></ul>
+      <div id="face-strip">
+        <b>已等候</b>
+        <ul id="face-legend"></ul>
+        <button type="button" id="legend-toggle" aria-controls="legend-panel" aria-expanded="false">圖例與操作</button>
+      </div>
 
-        <p>在樓層新增一位乘客</p>
-        <div id="floors" class="grid" role="group" aria-label="新增乘客"></div>
-        <div class="bar">
-          <button type="button" id="remove">移除一人</button>
-          <button type="button" id="recall">電梯回 1F</button>
-        </div>
-        <p>電梯故障與復原（Classic Mode 停用）</p>
-        <div id="failures" class="bar" role="group" aria-label="故障與復原"></div>
-        <div class="bar">
-          <button type="button" id="download">下載存檔</button>
-          <button type="button" id="upload">上傳存檔</button>
-          <input id="file" type="file" accept=".sav,text/plain" hidden>
-        </div>
-        <p class="legend">存檔格式與桌面版相同。檔案只在你的瀏覽器內讀取，不會上傳到任何伺服器。</p>
+      <section id="legend-panel" class="card" hidden aria-label="圖例與操作">
+        <h3>圖案</h3>
+        <ul class="plain">
+          <li>對話框：方向與目的樓層</li>
+          <li>車內字：目的樓層（A B C 為 AF BF CF）</li>
+          <li>燈與 E：有人候梯、負責的電梯</li>
+          <li>井道方塊：車內乘客要停的樓層</li>
+          <li>+N：另外還有 N 人</li>
+        </ul>
+        <h3>鍵盤</h3>
+        <ul class="keys-short">
+          <li><kbd>空白</kbd>暫停或繼續</li>
+          <li><kbd>N</kbd>單步</li>
+          <li><kbd>[</kbd><kbd>]</kbd>減速、加速</li>
+          <li><kbd>1-9 A-C</kbd>加人</li>
+          <li><kbd>-</kbd>移除一人</li>
+          <li><kbd>R</kbd>電梯回 1F</li>
+          <li><kbd>S</kbd><kbd>L</kbd>存檔、讀檔</li>
+        </ul>
+      </section>
 
-        <details id="more-setup">
-          <summary>設定</summary>
+      <section id="drawer" class="card" hidden aria-labelledby="drawer-title">
+        <div class="drawer-head">
+          <h2 id="drawer-title"></h2>
+          <button type="button" id="drawer-close">關閉</button>
+        </div>
+
+        <div data-content="ops">
+          <p>在樓層新增一位乘客</p>
+          <div id="floors" class="grid" role="group" aria-label="新增乘客"></div>
+          <div class="bar">
+            <button type="button" id="remove">移除一人</button>
+            <button type="button" id="recall">電梯回 1F</button>
+          </div>
+          <p>電梯故障與復原（Classic Mode 停用）</p>
+          <div id="failures" class="bar" role="group" aria-label="故障與復原"></div>
+          <p>存檔</p>
+          <div class="bar">
+            <button type="button" id="download">下載存檔</button>
+            <button type="button" id="upload">上傳存檔</button>
+            <input id="file" type="file" accept=".sav,text/plain" hidden>
+          </div>
+          <p class="legend">存檔格式與桌面版相同。檔案只在你的瀏覽器內讀取，不會上傳到任何伺服器。</p>
+        </div>
+
+        <div data-content="setup">
           <form id="setup" autocomplete="off">
             <label>模式
-              <span class="select"><select id="mode">
+              <select id="mode">
                 <option value="0">Classic Mode（老師規格）</option>
                 <option value="1">Advanced Mode</option>
-              </select></span>
+              </select>
             </label>
             <label>亂數種子（seed）
               <input id="seed" type="text" inputmode="numeric" value="1" maxlength="20">
             </label>
             <label>調度演算法
-              <span class="select"><select id="algorithm"></select></span>
+              <select id="algorithm"></select>
             </label>
             <label>人流情境
-              <span class="select"><select id="scenario"></select></span>
+              <select id="scenario"></select>
             </label>
             <label>Teacher 的 1F 規則
-              <span class="select"><select id="rule"></select></span>
+              <select id="rule"></select>
             </label>
             <p class="legend">1F 規則只影響 Teacher Baseline，兩種都是對老師規格的解讀，尚未經老師確認。
               它只能在重新開始時套用。</p>
@@ -111,10 +170,9 @@
             </div>
             <p class="legend">在執行中切換會記為人工干預。</p>
           </form>
-        </details>
+        </div>
 
-        <details id="more-data">
-          <summary>詳細資料</summary>
+        <div data-content="data">
           <h3>數據</h3>
           <table id="metrics" class="pairs"><tbody></tbody></table>
           <h3>電梯</h3>
@@ -130,10 +188,9 @@
           </div>
           <p class="legend">候梯欄的每個字元是一位乘客的目的樓層。電梯格上方為載客數（A 代表 10），
             下方為狀態。* 表示車內有人要到該層。</p>
-        </details>
+        </div>
 
-        <details id="more-keys">
-          <summary>鍵盤說明</summary>
+        <div data-content="keys">
           <table class="pairs keys"><tbody>
             <tr><th>1 到 9、A、B、C</th><td>在 1F 到 CF 新增一人</td></tr>
             <tr><th>-</th><td>移除一人</td></tr>
@@ -143,16 +200,15 @@
             <tr><th>M、F</th><td>下一個演算法、情境（Advanced）</td></tr>
             <tr><th>E 再按編號</th><td>故障或復原電梯（Advanced）</td></tr>
             <tr><th>S、L</th><td>下載、上傳存檔</td></tr>
+            <tr><th>Esc</th><td>關閉這個面板</td></tr>
           </tbody></table>
-        </details>
-      </div>
+        </div>
+      </section>
     </div>
   </div>
 </main>
 
-<footer>
-  <p id="build"></p>
-</footer>
+<script src="pixel.js" defer></script>
 <script src="building.js" defer></script>
 <script src="app.js" defer></script>
 </body>

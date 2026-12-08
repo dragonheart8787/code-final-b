@@ -1,6 +1,6 @@
 // User interface only: every rule, decision and number comes from the C++
 // engine through the bridge. This file shows the snapshot and forwards actions;
-// building.js draws the cross section.
+// building.js draws the cross section with the art from pixel.js.
 "use strict";
 
 (function () {
@@ -21,14 +21,18 @@
         ["maxWait", "最大候梯"], ["totalWaitingTime", "總等待時間"],
         ["meanWaitPerPassenger", "每人平均等待"], ["completedTrips", "完成趟次"],
         ["completedPassengers", "已離開人數"], ["rejected", "被拒人數"],
-        ["totalUsage", "總使用量"],
+        ["totalUsage", "總使用量"], ["utilization", "忙碌比例（非閒置）"],
     ];
-    // The few values shown next to the building; the rest is in the details.
+    // The values shown in the top bar: name, label, unit, icon.
     const KEY_METRICS = [
-        ["tick", "時間（tick）"], ["waiting", "候梯人數"],
-        ["meanWaitWithPending", "平均候梯"], ["maxWait", "最大候梯"],
-        ["completedTrips", "完成趟次"],
+        ["tick", "模擬時間", "tick", "clock"],
+        ["meanWaitWithPending", "平均候梯", "tick", "hourglass"],
+        ["maxWait", "最大候梯", "tick", "long"],
+        ["waiting", "候梯人數", "人", "people"],
+        ["completedTrips", "完成趟次", "趟", "done"],
+        ["utilization", "忙碌比例", "%", "busy"],
     ];
+    const PAGE_TITLES = { ops: "乘客與故障", setup: "設定", data: "詳細資料", keys: "鍵盤說明" };
     const WAITING_SHOWN = 20;
     const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -43,6 +47,7 @@
 
     function show(id) {
         for (const other of ["loading", "failed", "app"]) $(other).hidden = other !== id;
+        $("live-bar").hidden = id !== "app";
     }
 
     function fail(reason) {
@@ -180,6 +185,19 @@
         }
         $("cars").tBodies[0].replaceChildren(...carRows);
 
+        const panels = [];
+        for (let i = 0; i < cars; i++) {
+            const row = element("div", undefined, "car-row");
+            const line = element("div", undefined, "line");
+            line.append(element("span", "E" + (i + 1), "name"), element("b", "", "where"),
+                element("span", "", "state"));
+            const small = element("div", undefined, "small");
+            small.append(element("span", "", "load"), element("span", "", "usage"));
+            row.append(line, small, element("div", undefined, "load-bar"));
+            panels.push(row);
+        }
+        $("car-status").replaceChildren(...panels);
+
         const buttons = [];
         for (let i = 0; i < cars; i++) {
             const button = element("button", "E" + (i + 1));
@@ -208,10 +226,10 @@
             $("deviations").replaceChildren(...s.deviations.map((d) => element("li", d)));
         }
 
-        setText($("pause"), s.paused ? "繼續" : "暫停");
-        setText($("speed"), s.speed + "/秒");
+        setText($("speed"), s.speed + " tick/秒");
         setText($("message"), s.message);
         $("switch").disabled = classic;
+        showControls(s, classic);
 
         for (const row of $("building").tBodies[0].rows) {
             const floor = Number(row.dataset.floor);
@@ -235,13 +253,20 @@
 
         const values = Object.assign({ tick: s.tick }, s.metrics);
         values.active = `${s.metrics.active} / ${s.metrics.cap}`;
-        for (const [id, list] of [["metrics", METRICS], ["key-metrics", KEY_METRICS]]) {
-            list.forEach(([name], i) => {
-                const value = values[name];
-                setText($(id).tBodies[0].rows[i].cells[1],
-                    typeof value === "number" && !Number.isInteger(value) ? value.toFixed(1) : value);
-            });
-        }
+        const format = (name) => {
+            const value = values[name];
+            if (name === "utilization") return (value * 100).toFixed(1);
+            return typeof value === "number" && !Number.isInteger(value) ? value.toFixed(1) : value;
+        };
+        METRICS.forEach(([name], i) => {
+            setText($("metrics").tBodies[0].rows[i].cells[1],
+                format(name) + (name === "utilization" ? "%" : ""));
+        });
+        KEY_METRICS.forEach(([name], i) => {
+            setText($("key-metrics").children[i].querySelector("b"), format(name));
+        });
+        showCars(s);
+        showFaces(s.starvationThreshold);
 
         [...$("failures").children].forEach((button, i) => {
             button.disabled = classic;
@@ -250,6 +275,70 @@
         // Last, so that every other change in height has already happened.
         scene.update(s, runId);
         return s;
+    }
+
+    function showControls(s, classic) {
+        const pause = $("pause");
+        const wanted = s.paused ? "play" : "pause";
+        if (pause.dataset.icon !== wanted) {
+            pause.dataset.icon = wanted;
+            const label = element("span", s.paused ? "繼續" : "暫停", "label");
+            pause.replaceChildren(window.Pixel.icon(wanted), label);
+            pause.title = label.textContent;
+        }
+        pause.classList.toggle("active", !s.paused);
+
+        const live = $("live-algorithm");
+        if (document.activeElement !== live) live.value = s.algorithm;
+        live.disabled = classic;
+        $("live-switch").disabled = classic;
+        setText($("live-note"), classic ? "Classic Mode 固定使用 Teacher Baseline。" : "切換會記為人工干預。");
+    }
+
+    function showCars(s) {
+        s.cars.forEach((car, i) => {
+            const row = $("car-status").children[i];
+            const part = (name) => row.querySelector("." + name);
+            setText(part("where"), s.floors[car.floor].label);
+            setText(part("state"), STATE_NAMES[car.state] || car.state);
+            part("state").className = "state " + car.state;
+            setText(part("load"), `載客 ${car.load} / ${car.capacity}`);
+            setText(part("usage"), `使用量 ${car.usage}`);
+            const bar = part("load-bar");
+            if (bar.children.length !== car.capacity) {
+                bar.replaceChildren(...Array.from({ length: car.capacity }, () => element("i")));
+            }
+            [...bar.children].forEach((cell, k) => cell.classList.toggle("on", k < car.load));
+        });
+    }
+
+    // The legend states the thresholds that building.js uses.
+    function showFaces(limit) {
+        const list = $("face-legend");
+        if (list.dataset.limit === String(limit)) return;
+        list.dataset.limit = limit;
+        const middle = Math.min(window.BuildingView.WAIT_MIDDLE, limit);
+        const texts = [`0 到 ${middle - 1} tick`, `${middle} 到 ${limit} tick`, `超過 ${limit} tick`];
+        list.replaceChildren(...texts.map((text, level) => {
+            const item = element("li");
+            const image = element("img");
+            image.src = window.Pixel.bubble("1F", false, level);
+            image.alt = "";
+            item.append(image, element("span", text));
+            return item;
+        }));
+    }
+
+    function openPage(name) {
+        const drawer = $("drawer");
+        const next = name && drawer.dataset.page !== name ? name : "";
+        drawer.dataset.page = next;
+        drawer.hidden = !next;
+        if (next) setText($("drawer-title"), PAGE_TITLES[next]);
+        for (const part of drawer.querySelectorAll("[data-content]")) part.hidden = part.dataset.content !== next;
+        for (const button of document.querySelectorAll(".menu button")) {
+            button.setAttribute("aria-expanded", String(button.dataset.page === next));
+        }
     }
 
     function drawShaft(cell, car, floor) {
@@ -376,14 +465,38 @@
         fill($("algorithm"), options.algorithms.map((a) => [a.key, a.name]));
         fill($("scenario"), options.scenarios.map((s) => [s.key, s.name]));
         fill($("rule"), options.lobbyRules.map((r) => [r, RULE_NAMES[r] || r]));
-        for (const [id, list] of [["metrics", METRICS], ["key-metrics", KEY_METRICS]]) {
-            $(id).tBodies[0].replaceChildren(...list.map(([, label]) => {
-                const row = element("tr");
-                row.append(element("th", label), element("td"));
-                return row;
-            }));
+        fill($("live-algorithm"), options.algorithms.map((a) => [a.key, a.name]));
+        $("metrics").tBodies[0].replaceChildren(...METRICS.map(([, label]) => {
+            const row = element("tr");
+            row.append(element("th", label), element("td"));
+            return row;
+        }));
+        $("key-metrics").replaceChildren(...KEY_METRICS.map(([, label, unit, icon]) => {
+            const stat = element("div");
+            const value = element("dd");
+            value.append(element("b"), element("small", unit));
+            stat.append(window.Pixel.icon(icon), element("dt", label), value);
+            return stat;
+        }));
+        $("logo").replaceChildren(window.Pixel.icon("logo"));
+        for (const [id, icon] of [["step", "step"], ["slower", "minus"], ["faster", "plus"], ["reset", "reset"]]) {
+            const label = $(id).querySelector(".label");
+            $(id).title = label.textContent;
+            $(id).prepend(window.Pixel.icon(icon));
         }
-        scene = window.BuildingView.create($("scene"), $("scene-box"), options.floors);
+        for (const button of document.querySelectorAll(".menu button")) {
+            button.setAttribute("aria-expanded", "false");
+            button.addEventListener("click", () => openPage(button.dataset.page));
+        }
+        $("drawer-close").addEventListener("click", () => openPage(""));
+        $("live-switch").addEventListener("click", () => act(() => engine.algorithm($("live-algorithm").value)));
+        const covered = () => ($("legend-panel").hidden ? 24 : 142);
+        scene = window.BuildingView.create($("scene"), $("scene-back"), $("scene-box"), options.floors, covered);
+        $("legend-toggle").addEventListener("click", () => {
+            $("legend-panel").hidden = !$("legend-panel").hidden;
+            $("legend-toggle").setAttribute("aria-expanded", String(!$("legend-panel").hidden));
+            guard(() => scene.resize());
+        });
         const refit = () => guard(() => scene.resize());
         window.addEventListener("resize", refit);
         new ResizeObserver(refit).observe($("scene-box"));
@@ -419,6 +532,10 @@
 
         document.addEventListener("keydown", (event) => {
             if (event.ctrlKey || event.metaKey || event.altKey || broken) return;
+            if (event.key === "Escape") {
+                openPage("");
+                return;
+            }
             const tag = event.target.tagName;
             if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
             // A focused button or section title reacts to space and enter by itself.

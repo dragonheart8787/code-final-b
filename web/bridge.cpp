@@ -1,12 +1,15 @@
 #include "bridge.hpp"
 
 #include <algorithm>
+#include <array>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <exception>
 #include <memory>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include "elevate/analytics/metrics.hpp"
 #include "elevate/simulation/persistence.hpp"
@@ -84,6 +87,7 @@ std::string snapshot() {
       << ",\"lobbyRule\":" << quoted(lobbyRuleKey(config.lobbyBoardingRule))
       << ",\"intervened\":" << (sim.hasManualIntervention() ? "true" : "false")
       << ",\"ticksPerFloor\":" << config.building.ticksPerFloor
+      << ",\"starvationThreshold\":" << config.starvationThreshold
       << ",\"deviations\":[";
     const auto deviations = teacherDeviations(config);
     for (std::size_t i = 0; i < deviations.size(); ++i) o << (i ? "," : "") << quoted(deviations[i]);
@@ -98,14 +102,27 @@ std::string snapshot() {
       << ",\"meanWaitPerPassenger\":" << number(m.meanWaitPerPassenger)
       << ",\"completedTrips\":" << m.completedTrips
       << ",\"completedPassengers\":" << m.completedPassengers << ",\"totalUsage\":" << m.totalUsage
-      << "},\"floors\":[";
+      << ",\"utilization\":" << number(m.utilization) << "},\"floors\":[";
+    // Who is staying where, in order of passenger number.
+    std::array<std::vector<std::uint64_t>, kFloors> staying;
+    for (int slot : sim.activeSlots()) {
+        const Passenger& p = sim.passenger(slot);
+        if (p.state == PassengerState::Staying) staying[p.floor].push_back(p.id);
+    }
     for (int f = 0; f < kFloors; ++f) {
         std::string waiting;
         for (int slot : sim.queue(f)) waiting.push_back(floorSymbol(sim.passenger(slot).destination));
         o << (f ? "," : "") << "{\"label\":" << quoted(floorLabel(f))
           << ",\"waiting\":" << quoted(waiting) << ",\"staying\":" << sim.stayingCount(f)
           << ",\"assignee\":" << sim.hallAssignee(f) + 1
-          << ",\"queue\":" << ids(sim, sim.queue(f)) << "}";
+          << ",\"queue\":" << ids(sim, sim.queue(f)) << ",\"waited\":[";
+        for (std::size_t i = 0; i < sim.queue(f).size(); ++i) {  // ticks, same order as queue
+            o << (i ? "," : "") << sim.tick() - sim.passenger(sim.queue(f)[i]).waitStartTick;
+        }
+        std::sort(staying[f].begin(), staying[f].end());
+        o << "],\"stayingIds\":[";
+        for (std::size_t i = 0; i < staying[f].size(); ++i) o << (i ? "," : "") << staying[f][i];
+        o << "]}";
     }
     o << "],\"cars\":[";
     for (const Elevator& e : sim.elevators()) {

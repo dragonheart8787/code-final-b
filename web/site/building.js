@@ -1,15 +1,23 @@
-// Cross section of the building, drawn in SVG from engine snapshots.
+// Cross section of the building. The unchanging scenery is painted on a canvas;
+// everything that depends on the simulation is SVG on top of it, so that it can
+// be read back and compared with the engine snapshot. Both use the same grid:
+// one art pixel is SCALE CSS pixels.
 // Presentation only: it never calls the engine, and everything on screen is a
-// function of the last snapshot. Motion is played only between two snapshots
-// that are exactly one tick apart; any other change is shown at once.
+// function of the last snapshot. Stage 1: still pictures, no motion yet.
 "use strict";
 
 window.BuildingView = (function () {
     const NS = "http://www.w3.org/2000/svg";
-    const STEP_MS = 700;      // one single step while paused
-    const SHORTEST_MS = 80;   // faster than this: no motion at all
-    const LONGEST_MS = 1000;
+    const SCALE = 2;
+    const SLAB = 3;
+    const GROUND = 8;
+    const SHAFT = 48;
+    const CAR = { w: 40, h: 43, plate: 11 };  // taller than a storey
+    const DOOR = { half: 18, open: 1 };  // open: only the edge stays in sight
+    const QUEUE_STEP = 24;
+    const ROOM_STEP = 11;
     const RIDERS_DRAWN = 10;
+    const WAIT_MIDDLE = 60;  // ticks; the upper level is the engine's own threshold
 
     const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
 
@@ -20,34 +28,20 @@ window.BuildingView = (function () {
         return n;
     }
     const group = (parent, name) => node("g", name ? { class: name } : {}, parent);
-    const rect = (parent, x, y, width, height, name) => node("rect",
-        { x, y, width: Math.max(0, width), height: Math.max(0, height), class: name || "" }, parent);
-    const line = (parent, x1, y1, x2, y2, name) =>
-        node("line", { x1, y1, x2, y2, class: name }, parent);
-    function write(parent, x, y, value, size, name, anchor) {
-        const t = node("text",
-            { x, y, "font-size": size, "text-anchor": anchor || "middle", class: name || "" }, parent);
-        t.textContent = value;
-        return t;
-    }
+    const rect = (parent, x, y, width, height, name) =>
+        node("rect", { x, y, width, height, class: name }, parent);
+    const picture = (parent, url, x, y, size) => node("image",
+        { href: url, x, y, width: size.w, height: size.h, class: "sprite" }, parent);
 
-    // A person: head, trunk with the destination symbol, two legs. Feet at (0, 0).
-    // Inside a car only head and trunk are drawn, so that the symbol stays large.
-    function person(parent, x, y, width, height, symbol, name, bust) {
-        const g = group(parent, "person " + name);
-        const head = Math.min(width * 0.36, height * 0.15);
-        const top = -height + head * 2 + 0.5;
-        const trunk = (-top) * (bust ? 1 : 0.7);
-        node("circle", { cx: 0, cy: -height + head, r: head }, g);
-        rect(g, -width / 2, top, width, trunk);
-        if (!bust) {
-            rect(g, -width * 0.34, top + trunk, width * 0.24, -top - trunk);
-            rect(g, width * 0.10, top + trunk, width * 0.24, -top - trunk);
-        }
-        const size = Math.min(width * (bust ? 1.12 : 0.98), trunk * 0.95);
-        write(g, 0, top + trunk / 2 + size * 0.36, symbol, size);
-        g.setAttribute("transform", `translate(${x} ${y})`);
-        return g;
+    // Pixel lettering that still carries its text.
+    function setLettering(path, value, x, y, font, scale) {
+        path.setAttribute("d", window.Pixel.textPath(value, x, y, font, scale));
+        path.setAttribute("data-text", value);
+    }
+    function lettering(parent, value, x, y, font, scale, name) {
+        const path = node("path", { class: name }, parent);
+        setLettering(path, value, x, y, font, scale);
+        return path;
     }
 
     // Position in floor units (0 = 1F), derived from the engine's timers.
@@ -56,257 +50,247 @@ window.BuildingView = (function () {
         const done = (ticksPerFloor - car.moveRemaining) / ticksPerFloor;
         return car.floor + (car.direction === "DOWN" ? -done : done);
     }
-    const doorTarget = (car) => (car.state === "DOOR_OPEN" ? 1 : 0);
-    const part = (p, from, to) => clamp((p - from) / (to - from), 0, 1);
 
-    function create(svg, box, floors) {
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function waitLevel(ticks, limit) {
+        if (ticks > limit) return 2;
+        return ticks >= Math.min(WAIT_MIDDLE, limit) ? 1 : 0;
+    }
+
+    // `reserve` returns the CSS width that a panel covers at the right edge.
+    function create(svg, back, box, floors, reserve) {
+        const Pixel = window.Pixel;
         let geometry = null;
-        let shown = null;     // snapshot on screen
-        let run = null;
-        let motion = null;
+        let shown = null;
         let layers = null;
         let cars = [];
+        let seats = [];  // per floor: passenger number -> place in the room
+        let run = null;
 
-        // ---- geometry -----------------------------------------------------
         function measure(count) {
-            const width = Math.floor(box.clientWidth);
-            if (!width) return null;
+            const cssWidth = Math.floor(box.clientWidth);
+            if (!cssWidth) return null;
             const top = box.getBoundingClientRect().top + window.scrollY;
-            const height = Math.round(clamp(window.innerHeight - top - 6,
-                floors.length * 38 + 20, floors.length * 74 + 34));
-            const compact = width < 520;
-            const labelW = compact ? 24 : 40;
-            const infoW = compact ? 34 : 72;
-            const shaftW = Math.floor(clamp((width - labelW - infoW) * (compact ? 0.69 : 0.5) / count,
-                22, 118));
-            const shaftX = width - shaftW * count;
-            const roof = Math.round(clamp(height * 0.04, 18, 32));
-            const floorH = (height - roof - 3) / floors.length;
-            // about as tall as the doorway of a car
-            const figureH = Math.min((floorH - 3) * 0.72, compact ? 34 : 42);
-            const figureW = Math.min(figureH * 0.46, compact ? 11 : 17);
-            const slot = figureW + (compact ? 1.5 : 3);
-            const queueEnd = shaftX - 3;
-            const queueStart = labelW + infoW;
-            const more = compact ? 24 : 36;
-            const gap = clamp(shaftW * 0.07, 2, 8);
-            const carH = floorH - 3;
+            const width = Math.floor(cssWidth / SCALE);
+            const room = Math.floor((window.innerHeight - top - 2) / SCALE);
+            // room above the top floor for a car that stands there, and for its label
+            const floorH = clamp(Math.floor((room - GROUND - 32) / floors.length), 30, 40);
+            const height = Math.max(room, floorH * floors.length + GROUND + 32);
+            const left = 26;  // room for the tree beside the building
+            const interiorX = left + 28;
+            const margin = Math.ceil(reserve() / SCALE) + 4;
+            const shaftX = width - margin - 3 - count * SHAFT;
+            const roomEnd = interiorX + Math.round(clamp((shaftX - interiorX) * 0.26, 82, 100));
             return {
-                key: [width, height, count].join("x"), width, height, compact, count,
-                labelW, infoW, shaftW, shaftX, roof, floorH, figureH, figureW, slot,
-                queueEnd, queueStart, gap, carW: shaftW - gap * 2, carH,
-                indicatorH: clamp(carH * 0.24, 11, 15),
-                places: Math.max(1, Math.floor((queueEnd - queueStart - more) / slot)),
-                font: compact ? 11 : 13,
+                key: [width, height, count, margin].join("x"), width, height, count,
+                floors: floors.length, floorH, slab: SLAB, groundH: GROUND, left, interiorX,
+                shaftX, shaftW: SHAFT, roomEnd, top: height - GROUND - floors.length * floorH,
+                floorLine: (f) => height - GROUND - SLAB - f * floorH,
+                queueEnd: shaftX - 6,
+                places: Math.max(1, Math.floor((shaftX - 6 - roomEnd - 24) / QUEUE_STEP)),
+                seats: Math.max(1, Math.floor((roomEnd - interiorX - 20) / ROOM_STEP)),
             };
         }
-        const floorLine = (f) => geometry.roof + (floors.length - f) * geometry.floorH;
-        const queueX = (index) => geometry.queueEnd - geometry.slot * (index + 0.5);
-        const shaftLeft = (car) => geometry.shaftX + car * geometry.shaftW;
-        const carTop = (at) => floorLine(at) - geometry.carH - 1;
 
-        // ---- static parts -------------------------------------------------
+        const queueCentre = (index) => geometry.queueEnd - QUEUE_STEP * (index + 0.5);
+        const shaftLeft = (car) => geometry.shaftX + car * SHAFT;
+
+        function gradient(defs, id, stops) {
+            const g = node("linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+            stops.forEach(([offset, colour]) => node("stop", { offset, "stop-color": colour }, g));
+        }
+
         function build() {
             const g = geometry;
+            back.width = g.width;
+            back.height = g.height;
+            back.style.width = g.width * SCALE + "px";
+            back.style.height = g.height * SCALE + "px";
+            Pixel.scenery(back.getContext("2d"), g);
+
+            svg.setAttribute("width", g.width * SCALE);
+            svg.setAttribute("height", g.height * SCALE);
             svg.setAttribute("viewBox", `0 0 ${g.width} ${g.height}`);
-            svg.setAttribute("width", g.width);
-            svg.setAttribute("height", g.height);
             svg.replaceChildren();
-            const back = group(svg);
-            layers = { shafts: group(back), fixed: group(back), floors: group(svg),
-                calls: group(svg), cars: group(svg), walkers: group(svg) };
-            const bottom = floorLine(0);
+            layers = { back: group(svg), floors: group(svg), calls: group(svg), cars: group(svg),
+                walkers: group(svg) };
+            const defs = node("defs", {}, layers.back);
+            gradient(defs, "metal", [[0, "#c3c8d4"], [0.5, "#858b9d"], [1, "#5b6072"]]);
+            gradient(defs, "warm", [[0, "#fff1bd"], [1, "#d9a865"]]);
+            const tints = group(layers.back, "shaft-tints");
             for (let i = 0; i < g.count; i++) {
-                const x = shaftLeft(i);
-                rect(layers.shafts, x + 1, g.roof, g.shaftW - 2, bottom - g.roof, "shaft-back");
+                rect(tints, shaftLeft(i) + 3, g.top, SHAFT - 3, g.floorLine(0) - g.top, "shaft-back");
             }
             for (let f = 0; f < floors.length; f++) {
-                line(layers.fixed, 0, floorLine(f), g.width, floorLine(f), "slab");
-                write(layers.fixed, 2, floorLine(f) - g.floorH / 2 + g.font * 0.36,
-                    floors[f].label, g.font, "floor-name", "start");
+                const y = g.floorLine(f);
+                node("line", { x1: 0, y1: y, x2: g.width, y2: y, class: "slab" }, layers.back);
+                const label = floors[f].label;
+                const x = g.left + Math.round((26 - Pixel.textWidth(label, "large", 2)) / 2);
+                lettering(layers.back, label, x, y - g.floorH + SLAB + 3, "large", 2, "floor-name");
             }
-            line(layers.fixed, 0, g.roof, g.width, g.roof, "slab roof");
-            for (let i = 0; i < g.count; i++) {
-                const x = shaftLeft(i);
-                const middle = x + g.shaftW / 2;
-                line(layers.fixed, x, 0, x, bottom, "wall");
-                // guide rails with a bracket at every floor
-                for (const railX of [x + g.gap - 1.5, x + g.shaftW - g.gap + 1.5]) {
-                    line(layers.fixed, railX, g.roof, railX, bottom, "rail");
-                    for (let f = 0; f < floors.length; f++) {
-                        line(layers.fixed, railX - 2, floorLine(f) - g.floorH / 2,
-                            railX + 2, floorLine(f) - g.floorH / 2, "rail");
-                    }
-                }
-                rect(layers.fixed, x + 3, 1, g.shaftW - 6, g.roof - 4, "machine");
-                node("circle", { cx: middle, cy: g.roof - 3, r: 2.5, class: "sheave" }, layers.fixed);
-                write(layers.fixed, middle, (g.roof - 3) / 2 + g.font * 0.36, "E" + (i + 1),
-                    Math.min(g.font, g.roof - 6), "machine-name");
-            }
-            line(layers.fixed, g.width - 0.5, 0, g.width - 0.5, bottom, "wall");
+            seats = floors.map(() => new Map());
             cars = [];
             for (let i = 0; i < g.count; i++) cars.push(buildCar(i));
         }
 
         function buildCar(index) {
-            const g = geometry;
-            const x = shaftLeft(index) + g.gap;
-            const middle = x + g.carW / 2;
-            const cable = line(layers.cars, middle, g.roof - 3, middle, g.roof, "cable");
+            const x = shaftLeft(index) + 6;
+            const cable = node("line", { x1: x + CAR.w / 2, y1: geometry.top - 4, x2: x + CAR.w / 2,
+                y2: geometry.top, class: "cable" }, layers.cars);
             const body = group(layers.cars, "car-body");
-            const inner = { x: 2, y: g.indicatorH, w: g.carW - 4, h: g.carH - g.indicatorH - 3 };
-            rect(body, 0, 0, g.carW, g.carH, "car-frame");
-            rect(body, g.carW * 0.3, -2, g.carW * 0.4, 2, "car-frame");
-            const size = g.indicatorH * 0.82;
-            const base = g.indicatorH / 2 + size * 0.36;
-            const floor = write(body, 3, base, "", size, "indicator", "start");
-            const arrow = node("polygon", { class: "indicator-arrow", points: "" }, body);
-            const load = write(body, g.carW - 3, base, "", size, "indicator", "end");
-            rect(body, inner.x, inner.y, inner.w, inner.h, "car-inside");
-            line(body, inner.x, inner.y + inner.h - 1, inner.x + inner.w, inner.y + inner.h - 1,
-                "car-floor");
+            const inside = CAR.h - CAR.plate - 3;
+            rect(body, 0, CAR.plate, CAR.w, CAR.h - CAR.plate, "car-frame");
+            rect(body, -1, CAR.h - 1, CAR.w + 2, 2, "car-sill");
+            rect(body, 1, 0, CAR.w - 2, CAR.plate + 1, "car-plate");
+            const floor = lettering(body, "", 3, 3, "large", 1, "indicator");
+            const arrow = node("path", { class: "indicator-arrow", d: "" }, body);
+            const load = lettering(body, "", 0, 3, "large", 1, "indicator");
+            rect(body, 2, CAR.plate + 2, CAR.w - 4, inside, "car-inside");
+            for (const lx of [7, 18, 29]) rect(body, lx, CAR.plate + 2, 4, 1, "car-light");
             const riders = group(body);
-            const doors = [rect(body, inner.x, inner.y, inner.w / 2, inner.h, "door"),
-                rect(body, middle - x, inner.y, inner.w / 2, inner.h, "door")];
-            const grips = [line(body, 0, inner.y + inner.h * 0.35, 0, inner.y + inner.h * 0.7, "grip"),
-                line(body, 0, inner.y + inner.h * 0.35, 0, inner.y + inner.h * 0.7, "grip")];
+            const doors = [rect(body, 2, CAR.plate + 2, DOOR.half, inside, "door"),
+                rect(body, CAR.w / 2, CAR.plate + 2, DOOR.half, inside, "door")];
+            const edges = [rect(body, 0, CAR.plate + 2, 1, inside, "door-edge"),
+                rect(body, 0, CAR.plate + 2, 1, inside, "door-edge")];
             const fault = group(body, "fault-mark");
-            line(fault, inner.x, inner.y, inner.x + inner.w, inner.y + inner.h, "fault-cross");
-            line(fault, inner.x, inner.y + inner.h, inner.x + inner.w, inner.y, "fault-cross");
-            const faultSize = Math.min(g.font + 1, inner.w * 0.4);
-            rect(fault, g.carW / 2 - faultSize * 1.2, inner.y + inner.h / 2 - faultSize * 0.7,
-                faultSize * 2.4, faultSize * 1.4, "fault-plate");
-            write(fault, g.carW / 2, inner.y + inner.h / 2 + faultSize * 0.36, "故障", faultSize,
-                "fault-text");
-            return { x, body, cable, floor, arrow, load, riders, doors, grips, fault, inner,
-                at: 0, open: 0, riderNodes: new Map() };
+            for (let sx = 2; sx < CAR.w - 6; sx += 7) {
+                node("path", { d: `M${sx} ${CAR.h - 1}l3 -4h3l-3 4z`, class: "hazard" }, fault);
+            }
+            rect(fault, 6, CAR.plate + 9, CAR.w - 12, 13, "fault-plate");
+            const words = node("text", { x: CAR.w / 2, y: CAR.plate + 19.5, "font-size": 11,
+                "text-anchor": "middle", class: "fault-text" }, fault);
+            words.textContent = "故障";
+            return { x, body, cable, floor, arrow, load, riders, doors, edges, fault };
         }
 
-        // ---- per snapshot -------------------------------------------------
+        // ---- people ---------------------------------------------------------
+        function drawQueue(s, floor, f) {
+            const g = geometry;
+            const ground = g.floorLine(f);
+            const total = floor.waiting.length;
+            const places = Math.min(total, g.places);
+            for (let i = 0; i < places; i++) {
+                const symbol = floor.waiting[i];
+                const to = floors.findIndex((entry) => entry.symbol === symbol);
+                const x = Math.round(queueCentre(i)) - 7;
+                const level = waitLevel(floor.waited[i], s.starvationThreshold);
+                const who = group(layers.floors, "person queued");
+                who.setAttribute("data-to", symbol);
+                who.setAttribute("data-x", x);
+                who.setAttribute("data-y", ground);
+                who.setAttribute("data-level", level);
+                picture(who, Pixel.person(floor.queue[i]), x, ground - Pixel.PERSON.h, Pixel.PERSON);
+                picture(who, Pixel.bubble(floors[to].label, to > f, level), x - 5,
+                    ground - Pixel.PERSON.h - Pixel.BUBBLE.h + 1, Pixel.BUBBLE);
+            }
+            if (total > places) {
+                const value = "+" + (total - places);
+                const width = Pixel.textWidth(value, "large", 1);
+                const x = Math.round(queueCentre(places - 1)) - 15 - width;
+                rect(layers.floors, x - 3, ground - 14, width + 6, 11, "count-plate");
+                lettering(layers.floors, value, x, ground - 12, "large", 1, "more")
+                    .setAttribute("data-y", ground);
+            }
+        }
+
+        // People keep their place in the room for as long as they stay there.
+        function drawStaying(floor, f) {
+            const g = geometry;
+            const ground = g.floorLine(f);
+            const taken = seats[f];
+            const present = new Set(floor.stayingIds);
+            for (const id of [...taken.keys()]) if (!present.has(id)) taken.delete(id);
+            const used = new Set(taken.values());
+            for (const id of floor.stayingIds) {
+                if (taken.has(id) || used.size >= g.seats) continue;
+                let seat = (id * 5) % g.seats;
+                while (used.has(seat)) seat = (seat + 1) % g.seats;
+                taken.set(id, seat);
+                used.add(seat);
+            }
+            for (const [id, seat] of [...taken].sort((a, b) => a[1] - b[1])) {
+                const x = g.interiorX + 3 + seat * ROOM_STEP;
+                const who = group(layers.floors, "person staying-person");
+                who.setAttribute("data-y", ground);
+                picture(who, Pixel.person(id), x, ground - Pixel.PERSON.h - 1, Pixel.PERSON);
+            }
+            const others = floor.staying - taken.size;
+            if (others > 0) {
+                const value = "+" + others;
+                const width = Pixel.textWidth(value, "small", 1);
+                const x = g.roomEnd - width - 3;
+                rect(layers.floors, x - 2, ground - 10, width + 4, 8, "count-plate");
+                lettering(layers.floors, value, x, ground - 8, "small", 1, "staying-more")
+                    .setAttribute("data-y", ground);
+            }
+        }
+
         function drawFloors(s) {
             const g = geometry;
             layers.floors.replaceChildren();
             layers.calls.replaceChildren();
             s.floors.forEach((floor, f) => {
-                const y = floorLine(f);
-                const lamp = g.compact ? 8 : 11;
-                const upper = y - g.floorH * 0.62;
-                const waiting = floor.waiting.length;
-                rect(layers.floors, g.labelW, upper - lamp / 2, lamp, lamp,
-                    waiting ? "lamp lit" : "lamp");
+                const y = g.floorLine(f);
+                drawStaying(floor, f);
+                drawQueue(s, floor, f);
+                const lampY = y - g.floorH + SLAB + 20;
+                rect(layers.floors, g.left + 3, lampY - 1, 6, 6, floor.waiting.length ? "lamp lit" : "lamp");
                 if (floor.assignee > 0) {
-                    write(layers.floors, g.labelW + lamp + 3, upper + g.font * 0.36,
-                        "E" + floor.assignee, g.font, "assignee", "start");
-                }
-                write(layers.floors, g.labelW, y - g.floorH * 0.14, "停 " + floor.staying,
-                    g.font - 1, floor.staying ? "staying" : "staying none", "start");
-                const places = Math.min(waiting, g.places);
-                for (let i = 0; i < places; i++) {
-                    person(layers.floors, queueX(i), y - 1, g.figureW, g.figureH, floor.waiting[i],
-                        "queued");
-                }
-                if (waiting > places) {
-                    write(layers.floors, queueX(places - 1) - g.slot / 2 - 2, y - g.floorH * 0.3,
-                        "+" + (waiting - places), g.font, "more", "end");
+                    lettering(layers.floors, "E" + floor.assignee, g.left + 13, lampY - 1, "small", 1,
+                        "assignee").setAttribute("data-y", y);
                 }
             });
             s.cars.forEach((car, i) => {
                 for (const symbol of car.calls) {
                     const f = floors.findIndex((entry) => entry.symbol === symbol);
-                    const size = g.compact ? 4 : 6;
-                    rect(layers.calls, shaftLeft(i) + g.shaftW * 0.72 - size / 2,
-                        floorLine(f) - g.floorH / 2 - size / 2, size, size, "call-mark");
+                    rect(layers.calls, shaftLeft(i) + SHAFT - 14, g.floorLine(f) - Math.round(g.floorH / 2),
+                        3, 3, "call-mark");
                 }
             });
         }
 
-        // Up to five stand in one row; more of them in two. The open door panels
-        // keep a strip at each side, so people stand between those strips.
-        function riderPlace(view, index, count) {
-            const columns = 5;
-            const side = view.inner.w * 0.07;
-            const w = (view.inner.w - side * 2) / columns;
-            const rows = count > columns ? 2 : 1;
-            const h = view.inner.h / rows;
-            const back = index >= columns ? 1 : 0;  // front row is filled first
-            const height = Math.min(h - 0.5, 26);
-            return {
-                x: view.inner.x + side + w * (index % columns + 0.5),
-                y: view.inner.y + view.inner.h - 0.5 - back * h,
-                width: Math.min(w - 0.8, height * 0.8),
-                height,
-            };
-        }
-
-        function drawRiders(view, car) {
-            view.riders.replaceChildren();
-            view.riderNodes.clear();
-            const drawn = car.load > RIDERS_DRAWN ? RIDERS_DRAWN - 1 : car.load;
-            for (let i = 0; i < drawn; i++) {
-                const at = riderPlace(view, i, car.load);
-                view.riderNodes.set(car.riderIds[i], person(view.riders, at.x, at.y,
-                    at.width, at.height, car.riderTo[i], "rider", true));
-            }
-            if (car.load > drawn) {
-                const at = riderPlace(view, drawn, car.load);
-                write(view.riders, at.x, at.y - 2, "+" + (car.load - drawn),
-                    at.width * 1.1, "more");
-            }
-        }
-
-        function setArrow(view, direction) {
-            const g = geometry;
-            const x = g.carW / 2;
-            const y = g.indicatorH / 2;
-            const r = g.indicatorH * 0.28;
-            let points = "";
-            if (direction === "UP") points = `${x},${y - r} ${x + r},${y + r} ${x - r},${y + r}`;
-            if (direction === "DOWN") points = `${x},${y + r} ${x + r},${y - r} ${x - r},${y - r}`;
-            view.arrow.setAttribute("points", points);
-        }
-
-        function place(view, at, open) {
-            view.at = at;
-            view.open = open;
-            const y = carTop(at);
+        // ---- cars -----------------------------------------------------------
+        function drawCar(view, car, index, ticksPerFloor) {
+            const y = geometry.floorLine(position(car, ticksPerFloor)) - CAR.h;
             view.body.setAttribute("transform", `translate(${view.x} ${y})`);
-            view.cable.setAttribute("y2", y - 2);
-            const half = view.inner.w / 2;
-            const width = half * (1 - 0.86 * open);
-            const left = view.inner.x + width;
-            const right = view.inner.x + view.inner.w - width;
+            view.cable.setAttribute("y2", y);
+
+            setLettering(view.floor, floors[car.floor].label, 3, 3, "large", 1);
+            setLettering(view.load, car.loadSymbol, CAR.w - 8, 3, "large", 1);
+            const m = 21;
+            let arrow = "";
+            if (car.direction === "UP") arrow = `M${m} 4h1v1h1v1h1v1h1v2h-7v-2h1v-1h1v-1h1z`;
+            if (car.direction === "DOWN") arrow = `M${m - 3} 4h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z`;
+            view.arrow.setAttribute("d", arrow);
+            view.arrow.setAttribute("class",
+                "indicator-arrow " + (car.direction === "DOWN" ? "down" : "up"));
+
+            view.riders.replaceChildren();
+            const drawn = Math.min(car.load, RIDERS_DRAWN);
+            for (let i = 0; i < drawn; i++) {
+                const x = 2 + (i % 5) * 7;
+                const top = CAR.h - 1 - Pixel.BUST.h - (i < 5 ? 0 : 13);
+                const who = group(null, "person rider");
+                who.setAttribute("data-to", car.riderTo[i]);
+                who.setAttribute("data-order", i);
+                picture(who, Pixel.bust(car.riderIds[i], car.riderTo[i]), x, top, Pixel.BUST);
+                // the back row is drawn first, so that the front row stands before it
+                view.riders.insertBefore(who, i < 5 ? null : view.riders.firstChild);
+            }
+
+            const width = car.state === "DOOR_OPEN" ? DOOR.open : DOOR.half;
+            view.body.classList.toggle("open", car.state === "DOOR_OPEN");
+            const right = CAR.w - 2 - width;
             view.doors[0].setAttribute("width", width);
             view.doors[1].setAttribute("x", right);
             view.doors[1].setAttribute("width", width);
-            for (const [grip, x] of [[view.grips[0], left - 2], [view.grips[1], right + 2]]) {
-                grip.setAttribute("x1", x);
-                grip.setAttribute("x2", x);
-            }
-        }
+            view.edges[0].setAttribute("x", 2 + width - 1);
+            view.edges[1].setAttribute("x", right);
 
-        function setFault(view, index, faulty) {
+            const faulty = car.state === "OUT_OF_SERVICE";
             view.body.classList.toggle("fault", faulty);
             view.cable.classList.toggle("fault", faulty);
-            layers.shafts.children[index].classList.toggle("fault", faulty);
+            layers.back.querySelector(".shaft-tints").children[index].classList.toggle("fault", faulty);
             view.fault.setAttribute("visibility", faulty ? "visible" : "hidden");
-        }
-
-        const indicator = (view, car) => {
-            view.floor.textContent = floors[car.floor].label;
-            view.load.textContent = car.loadSymbol;
-        };
-
-        // Everything exactly as the engine reports it.
-        function rest() {
-            motion = null;
-            layers.walkers.replaceChildren();
-            shown.cars.forEach((car, i) => {
-                const view = cars[i];
-                place(view, position(car, shown.ticksPerFloor), doorTarget(car));
-                indicator(view, car);
-                for (const rider of view.riderNodes.values()) rider.setAttribute("visibility", "visible");
-            });
         }
 
         function describe(s) {
@@ -317,158 +301,34 @@ window.BuildingView = (function () {
                 `${s.floors[0].waiting.length} 人。完整文字資料在「詳細資料」。`);
         }
 
-        // ---- motion between two consecutive ticks --------------------------
-        function plan(before, after, starts) {
-            const g = geometry;
-            const result = { start: null, cars: [], walkers: [] };
-            layers.walkers.replaceChildren();
-            after.cars.forEach((car, i) => {
-                const old = before.cars[i];
-                const faulted = car.state === "OUT_OF_SERVICE";
-                const to = position(car, after.ticksPerFloor);
-                let from = starts[i].at;
-                // A failure or any larger jump is not a movement: show it at once.
-                if (faulted || Math.abs(to - position(old, before.ticksPerFloor)) >
-                    1 / after.ticksPerFloor + 1e-6) from = to;
-                const entry = { from, to, openFrom: faulted ? 0 : starts[i].open,
-                    openTo: doorTarget(car), old, car, boarding: [] };
-                const boarded = [];
-                const left = [];
-                if (!faulted && !car.moveRemaining) {
-                    car.riderIds.forEach((id, k) => {
-                        if (!old.riderIds.includes(id)) boarded.push([id, car.riderTo[k]]);
-                    });
-                    old.riderIds.forEach((id, k) => {
-                        if (!car.riderIds.includes(id)) left.push([id, old.riderTo[k]]);
-                    });
-                }
-                const moves = Math.abs(entry.to - entry.from) > 1e-6;
-                const doors = Math.abs(entry.openTo - entry.openFrom) > 1e-6;
-                const walks = boarded.length + left.length > 0;
-                // Phases as fractions of the tick: travel, then doors, then people.
-                if (moves && (doors || walks)) {
-                    entry.move = [0, 0.4]; entry.door = [0.4, 0.62]; entry.walk = [0.55, 1];
-                } else if (moves) {
-                    entry.move = [0, 1]; entry.door = [0, 1]; entry.walk = [0, 1];
-                } else {
-                    entry.move = [0, 0.01];
-                    entry.door = entry.openTo > entry.openFrom ? [0, 0.35] : [0, 0.6];
-                    entry.walk = doors ? [0.3, 1] : [0, 1];
-                }
-                const view = cars[i];
-                const doorX = view.x + g.carW / 2;
-                const ground = floorLine(car.floor) - 1;
-                const queue = before.floors[car.floor].queue;
-                const add = (list, way) => list.slice(0, RIDERS_DRAWN).forEach(([id, symbol], k) => {
-                    const waitedAt = queue.indexOf(id);
-                    const outside = way === "in"
-                        ? queueX(clamp(waitedAt, 0, g.places - 1))
-                        : queueX(Math.min(k, g.places - 1));
-                    const walker = person(layers.walkers, 0, 0, g.figureW, g.figureH, symbol,
-                        way === "in" ? "queued" : "leaving");
-                    walker.setAttribute("visibility", "hidden");
-                    result.walkers.push({
-                        walker, id, car: i, way, ground,
-                        from: way === "in" ? outside : doorX,
-                        to: way === "in" ? doorX : outside,
-                        delay: list.length > 1 ? 0.4 * k / (Math.min(list.length, RIDERS_DRAWN) - 1) : 0,
-                    });
-                });
-                add(left, "out");
-                add(boarded, "in");
-                entry.boarding = boarded.map(([id]) => id);
-                result.cars.push(entry);
-            });
-            return result;
-        }
-
-        function pose(p) {
-            motion.cars.forEach((entry, i) => {
-                const view = cars[i];
-                const travelled = part(p, entry.move[0], entry.move[1]);
-                const opened = part(p, entry.door[0], entry.door[1]);
-                place(view, entry.from + (entry.to - entry.from) * travelled,
-                    entry.openFrom + (entry.openTo - entry.openFrom) * opened);
-                // The display changes when the car gets there, the load when people are in.
-                view.floor.textContent = floors[(travelled >= 1 ? entry.car : entry.old).floor].label;
-                view.load.textContent = (p >= 1 ? entry.car : entry.old).loadSymbol;
-                for (const id of entry.boarding) {
-                    const rider = view.riderNodes.get(id);
-                    if (rider) rider.setAttribute("visibility", "hidden");
-                }
-            });
-            for (const w of motion.walkers) {
-                const entry = motion.cars[w.car];
-                const all = part(p, entry.walk[0], entry.walk[1]);
-                const own = part(all, w.delay, w.delay + 0.6);
-                const rider = w.way === "in" ? cars[w.car].riderNodes.get(w.id) : null;
-                if (rider && own >= 1) rider.setAttribute("visibility", "visible");
-                // Somebody boarding stays where they queued until they set off; somebody
-                // leaving appears when they step out. Both are gone when they arrive.
-                const seen = own < 1 && (own > 0 || w.way === "in");
-                w.walker.setAttribute("visibility", seen ? "visible" : "hidden");
-                w.walker.setAttribute("transform",
-                    `translate(${w.from + (w.to - w.from) * own} ${w.ground})`);
-            }
-        }
-
-        function duration(s) {
-            if (reduced.matches) return 0;
-            if (s.paused) return STEP_MS;
-            const interval = 1000 / s.speed;
-            return interval < SHORTEST_MS ? 0 : Math.min(interval, LONGEST_MS);
-        }
-
-        function draw(s, animate) {
+        function draw(s) {
             const measured = measure(s.cars.length);
             if (!measured) return;
-            const rebuilt = !geometry || geometry.key !== measured.key;
-            const before = shown;
-            const starts = rebuilt ? null : cars.map((view) => ({ at: view.at, open: view.open }));
-            if (rebuilt) {
+            if (!geometry || geometry.key !== measured.key) {
                 geometry = measured;
                 build();
             }
             shown = s;
             drawFloors(s);
-            s.cars.forEach((car, i) => {
-                setFault(cars[i], i, car.state === "OUT_OF_SERVICE");
-                setArrow(cars[i], car.direction);
-                drawRiders(cars[i], car);
-            });
+            s.cars.forEach((car, i) => drawCar(cars[i], car, i, s.ticksPerFloor));
             describe(s);
-            const time = animate && !rebuilt ? duration(s) : 0;
-            if (!time) {
-                rest();
-                return;
-            }
-            motion = plan(before, s, starts);
-            motion.duration = time;
-            pose(0);
         }
 
         return {
-            // runId changes on reset and load: never play movement across it.
+            // runId changes on reset and load: places in the rooms are dealt again.
             update(s, runId) {
-                const oneTick = shown !== null && runId === run && s.tick === shown.tick + 1 &&
-                    s.cars.length === shown.cars.length;
+                if (runId !== run) seats = floors.map(() => new Map());
                 run = runId;
-                draw(s, oneTick);
+                draw(s);
             },
-            frame(now) {
-                if (!motion) return;
-                if (motion.start === null) motion.start = now;
-                const p = clamp((now - motion.start) / motion.duration, 0, 1);
-                if (p >= 1) rest();
-                else pose(p);
-            },
+            frame() {},
             resize() {
                 if (!shown) return;
                 const measured = measure(shown.cars.length);
-                if (measured && (!geometry || measured.key !== geometry.key)) draw(shown, false);
+                if (measured && (!geometry || measured.key !== geometry.key)) draw(shown);
             },
         };
     }
 
-    return { create };
+    return { create, WAIT_MIDDLE };
 })();

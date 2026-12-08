@@ -27,6 +27,12 @@ FORBIDDEN = [
     ("browser storage or cookie", r"localStorage|sessionStorage|indexedDB|document\.cookie"),
 ]
 
+# The simulation page follows the pixel-art reference: gradients, shadows,
+# rounded corners and glow are allowed in its own files only. Everything else
+# (and every other rule here) still applies to them.
+SIMULATION_ONLY = {"sim.css", "pixel.js", "building.js"}
+RELAXED = {"gradient", "shadow", "rounded corner"}
+
 
 def main():
     # Windows consoles with a legacy code page must still be able to show findings.
@@ -41,6 +47,8 @@ def main():
         checked += 1
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             for name, pattern in FORBIDDEN:
+                if name in RELAXED and path.name in SIMULATION_ONLY:
+                    continue
                 if re.search(pattern, line, re.IGNORECASE if name != "forbidden font" else 0):
                     print(f"{path.name}:{number}: {name}: {line.strip()[:90]}")
                     problems += 1
