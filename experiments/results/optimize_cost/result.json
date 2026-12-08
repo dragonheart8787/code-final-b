@@ -1,0 +1,12 @@
+{
+  "commit": "aa55e8c",
+  "algorithm": "cost",
+  "ticks": 5000,
+  "train_seeds": [1000, 1005],
+  "validation_seeds": [2000, 2009],
+  "test_seeds": [3000, 3029],
+  "candidates": 149,
+  "selected": {"wEta": 0.48612224, "wLoad": 0.2861257, "wDirection": 0.49143716, "wStops": 0.13217002, "wUsage": 0.27891448, "wDistance": 0.76054127, "wWaiting": 4.9792332, "agingThreshold": 166},
+  "test_objective_default": 0.63196727,
+  "test_objective_selected": 0.63043812
+}

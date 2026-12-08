@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="506" viewBox="0 0 1100 506">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20.0" y="26.0" font-family="Segoe UI, Arial, sans-serif" font-size="17" text-anchor="start" fill="#222222">Total usage, (riders + 3) per floor (lower is better)</text>
+<rect x="20" y="38" width="11" height="11" fill="#444444"/>
+<text x="35.0" y="48.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">teacher</text>
+<rect x="125" y="38" width="11" height="11" fill="#e6550d"/>
+<text x="140.0" y="48.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">fcfs</text>
+<rect x="230" y="38" width="11" height="11" fill="#3182bd"/>
+<text x="245.0" y="48.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">nearest</text>
+<rect x="335" y="38" width="11" height="11" fill="#9e9ac8"/>
+<text x="350.0" y="48.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">scan</text>
+<rect x="440" y="38" width="11" height="11" fill="#756bb1"/>
+<text x="455.0" y="48.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">look</text>
+<rect x="545" y="38" width="11" height="11" fill="#31a354"/>
+<text x="560.0" y="48.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">cost</text>
+<rect x="650" y="38" width="11" height="11" fill="#8c6d31"/>
+<text x="665.0" y="48.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">predictive</text>
+<rect x="755" y="38" width="11" height="11" fill="#d62728"/>
+<text x="770.0" y="48.0" font-family="Segoe UI, Arial, sans-serif" font-size="12" text-anchor="start" fill="#222222">adaptive</text>
+<text x="145.0" y="80.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222">normal</text>
+<line x1="60" y1="256" x2="270" y2="256" stroke="#888"/>
+<text x="56.0" y="260.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">0</text>
+<text x="56.0" y="105.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">106467</text>
+<rect x="66" y="153.7" width="19" height="102.3" fill="#444444"/>
+<line x1="75.5" y1="154.5" x2="75.5" y2="152.9" stroke="#000"/>
+<text x="75.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">70266</text>
+<rect x="91" y="101.2" width="19" height="154.8" fill="#e6550d"/>
+<line x1="100.5" y1="101.4" x2="100.5" y2="101.0" stroke="#000"/>
+<text x="100.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">106318</text>
+<rect x="116" y="120.8" width="19" height="135.2" fill="#3182bd"/>
+<line x1="125.5" y1="121.2" x2="125.5" y2="120.4" stroke="#000"/>
+<text x="125.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">92857</text>
+<rect x="141" y="119.4" width="19" height="136.6" fill="#9e9ac8"/>
+<line x1="150.5" y1="119.9" x2="150.5" y2="119.0" stroke="#000"/>
+<text x="150.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">93818</text>
+<rect x="166" y="120.6" width="19" height="135.4" fill="#756bb1"/>
+<line x1="175.5" y1="121.0" x2="175.5" y2="120.2" stroke="#000"/>
+<text x="175.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">93022</text>
+<rect x="191" y="120.2" width="19" height="135.8" fill="#31a354"/>
+<line x1="200.5" y1="120.6" x2="200.5" y2="119.7" stroke="#000"/>
+<text x="200.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">93296</text>
+<rect x="216" y="120.3" width="19" height="135.7" fill="#8c6d31"/>
+<line x1="225.5" y1="120.8" x2="225.5" y2="119.9" stroke="#000"/>
+<text x="225.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">93196</text>
+<rect x="241" y="120.2" width="19" height="135.8" fill="#d62728"/>
+<line x1="250.5" y1="120.7" x2="250.5" y2="119.7" stroke="#000"/>
+<text x="250.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">93281</text>
+<text x="415.0" y="80.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222">morning</text>
+<line x1="330" y1="256" x2="540" y2="256" stroke="#888"/>
+<text x="326.0" y="260.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">0</text>
+<text x="326.0" y="105.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">101282</text>
+<rect x="336" y="137.6" width="19" height="118.4" fill="#444444"/>
+<line x1="345.5" y1="138.5" x2="345.5" y2="136.7" stroke="#000"/>
+<text x="345.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">77370</text>
+<rect x="361" y="101.5" width="19" height="154.5" fill="#e6550d"/>
+<line x1="370.5" y1="101.9" x2="370.5" y2="101.0" stroke="#000"/>
+<text x="370.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">100976</text>
+<rect x="386" y="118.8" width="19" height="137.2" fill="#3182bd"/>
+<line x1="395.5" y1="119.0" x2="395.5" y2="118.6" stroke="#000"/>
+<text x="395.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">89637</text>
+<rect x="411" y="116.4" width="19" height="139.6" fill="#9e9ac8"/>
+<line x1="420.5" y1="116.6" x2="420.5" y2="116.3" stroke="#000"/>
+<text x="420.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">91201</text>
+<rect x="436" y="118.6" width="19" height="137.4" fill="#756bb1"/>
+<line x1="445.5" y1="118.8" x2="445.5" y2="118.3" stroke="#000"/>
+<text x="445.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">89786</text>
+<rect x="461" y="118.8" width="19" height="137.2" fill="#31a354"/>
+<line x1="470.5" y1="119.0" x2="470.5" y2="118.5" stroke="#000"/>
+<text x="470.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">89659</text>
+<rect x="486" y="118.4" width="19" height="137.6" fill="#8c6d31"/>
+<line x1="495.5" y1="118.7" x2="495.5" y2="118.1" stroke="#000"/>
+<text x="495.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">89903</text>
+<rect x="511" y="118.7" width="19" height="137.3" fill="#d62728"/>
+<line x1="520.5" y1="119.0" x2="520.5" y2="118.5" stroke="#000"/>
+<text x="520.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">89709</text>
+<text x="685.0" y="80.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222">evening</text>
+<line x1="600" y1="256" x2="810" y2="256" stroke="#888"/>
+<text x="596.0" y="260.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">0</text>
+<text x="596.0" y="105.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">49833</text>
+<rect x="606" y="140.5" width="19" height="115.5" fill="#444444"/>
+<line x1="615.5" y1="141.4" x2="615.5" y2="139.7" stroke="#000"/>
+<text x="615.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">37124</text>
+<rect x="631" y="109.7" width="19" height="146.3" fill="#e6550d"/>
+<line x1="640.5" y1="110.7" x2="640.5" y2="108.7" stroke="#000"/>
+<text x="640.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">47040</text>
+<rect x="656" y="121.2" width="19" height="134.8" fill="#3182bd"/>
+<line x1="665.5" y1="122.3" x2="665.5" y2="120.0" stroke="#000"/>
+<text x="665.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">43352</text>
+<rect x="681" y="101.8" width="19" height="154.2" fill="#9e9ac8"/>
+<line x1="690.5" y1="102.5" x2="690.5" y2="101.0" stroke="#000"/>
+<text x="690.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">49589</text>
+<rect x="706" y="116.9" width="19" height="139.1" fill="#756bb1"/>
+<line x1="715.5" y1="118.0" x2="715.5" y2="115.9" stroke="#000"/>
+<text x="715.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">44715</text>
+<rect x="731" y="115.8" width="19" height="140.2" fill="#31a354"/>
+<line x1="740.5" y1="116.8" x2="740.5" y2="114.7" stroke="#000"/>
+<text x="740.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">45090</text>
+<rect x="756" y="104.0" width="19" height="152.0" fill="#8c6d31"/>
+<line x1="765.5" y1="104.8" x2="765.5" y2="103.2" stroke="#000"/>
+<text x="765.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">48867</text>
+<rect x="781" y="104.7" width="19" height="151.3" fill="#d62728"/>
+<line x1="790.5" y1="105.5" x2="790.5" y2="103.9" stroke="#000"/>
+<text x="790.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">48651</text>
+<text x="955.0" y="80.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222">lunch</text>
+<line x1="870" y1="256" x2="1080" y2="256" stroke="#888"/>
+<text x="866.0" y="260.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">0</text>
+<text x="866.0" y="105.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">95942</text>
+<rect x="876" y="132.8" width="19" height="123.2" fill="#444444"/>
+<line x1="885.5" y1="134.9" x2="885.5" y2="130.8" stroke="#000"/>
+<text x="885.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">76232</text>
+<rect x="901" y="101.3" width="19" height="154.7" fill="#e6550d"/>
+<line x1="910.5" y1="101.6" x2="910.5" y2="101.0" stroke="#000"/>
+<text x="910.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">95758</text>
+<rect x="926" y="106.5" width="19" height="149.5" fill="#3182bd"/>
+<line x1="935.5" y1="106.9" x2="935.5" y2="106.2" stroke="#000"/>
+<text x="935.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">92508</text>
+<rect x="951" y="104.2" width="19" height="151.8" fill="#9e9ac8"/>
+<line x1="960.5" y1="104.6" x2="960.5" y2="103.7" stroke="#000"/>
+<text x="960.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">93978</text>
+<rect x="976" y="106.6" width="19" height="149.4" fill="#756bb1"/>
+<line x1="985.5" y1="107.0" x2="985.5" y2="106.2" stroke="#000"/>
+<text x="985.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">92450</text>
+<rect x="1001" y="106.6" width="19" height="149.4" fill="#31a354"/>
+<line x1="1010.5" y1="107.0" x2="1010.5" y2="106.2" stroke="#000"/>
+<text x="1010.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">92461</text>
+<rect x="1026" y="106.7" width="19" height="149.3" fill="#8c6d31"/>
+<line x1="1035.5" y1="107.1" x2="1035.5" y2="106.3" stroke="#000"/>
+<text x="1035.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">92399</text>
+<rect x="1051" y="106.9" width="19" height="149.1" fill="#d62728"/>
+<line x1="1060.5" y1="107.3" x2="1060.5" y2="106.5" stroke="#000"/>
+<text x="1060.5" y="269.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">92289</text>
+<text x="145.0" y="300.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222">event</text>
+<line x1="60" y1="476" x2="270" y2="476" stroke="#888"/>
+<text x="56.0" y="480.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">0</text>
+<text x="56.0" y="325.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">80660</text>
+<rect x="66" y="339.2" width="19" height="136.8" fill="#444444"/>
+<line x1="75.5" y1="339.9" x2="75.5" y2="338.5" stroke="#000"/>
+<text x="75.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">71202</text>
+<rect x="91" y="321.9" width="19" height="154.1" fill="#e6550d"/>
+<line x1="100.5" y1="322.8" x2="100.5" y2="321.0" stroke="#000"/>
+<text x="100.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">80180</text>
+<rect x="116" y="333.6" width="19" height="142.4" fill="#3182bd"/>
+<line x1="125.5" y1="334.2" x2="125.5" y2="332.9" stroke="#000"/>
+<text x="125.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">74125</text>
+<rect x="141" y="326.2" width="19" height="149.8" fill="#9e9ac8"/>
+<line x1="150.5" y1="326.7" x2="150.5" y2="325.6" stroke="#000"/>
+<text x="150.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">77964</text>
+<rect x="166" y="333.0" width="19" height="143.0" fill="#756bb1"/>
+<line x1="175.5" y1="333.6" x2="175.5" y2="332.3" stroke="#000"/>
+<text x="175.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">74435</text>
+<rect x="191" y="333.4" width="19" height="142.6" fill="#31a354"/>
+<line x1="200.5" y1="334.1" x2="200.5" y2="332.8" stroke="#000"/>
+<text x="200.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">74206</text>
+<rect x="216" y="332.7" width="19" height="143.3" fill="#8c6d31"/>
+<line x1="225.5" y1="333.2" x2="225.5" y2="332.1" stroke="#000"/>
+<text x="225.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">74591</text>
+<rect x="241" y="332.9" width="19" height="143.1" fill="#d62728"/>
+<line x1="250.5" y1="333.3" x2="250.5" y2="332.4" stroke="#000"/>
+<text x="250.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">74477</text>
+<text x="415.0" y="300.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222">low</text>
+<line x1="330" y1="476" x2="540" y2="476" stroke="#888"/>
+<text x="326.0" y="480.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">0</text>
+<text x="326.0" y="325.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">49101</text>
+<rect x="336" y="356.5" width="19" height="119.5" fill="#444444"/>
+<line x1="345.5" y1="357.4" x2="345.5" y2="355.5" stroke="#000"/>
+<text x="345.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">37871</text>
+<rect x="361" y="326.1" width="19" height="149.9" fill="#e6550d"/>
+<line x1="370.5" y1="327.1" x2="370.5" y2="325.2" stroke="#000"/>
+<text x="370.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">47481</text>
+<rect x="386" y="338.7" width="19" height="137.3" fill="#3182bd"/>
+<line x1="395.5" y1="339.7" x2="395.5" y2="337.7" stroke="#000"/>
+<text x="395.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">43504</text>
+<rect x="411" y="321.9" width="19" height="154.1" fill="#9e9ac8"/>
+<line x1="420.5" y1="322.7" x2="420.5" y2="321.0" stroke="#000"/>
+<text x="420.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">48827</text>
+<rect x="436" y="334.0" width="19" height="142.0" fill="#756bb1"/>
+<line x1="445.5" y1="335.1" x2="445.5" y2="333.0" stroke="#000"/>
+<text x="445.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">44970</text>
+<rect x="461" y="332.6" width="19" height="143.4" fill="#31a354"/>
+<line x1="470.5" y1="333.7" x2="470.5" y2="331.5" stroke="#000"/>
+<text x="470.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">45432</text>
+<rect x="486" y="322.6" width="19" height="153.4" fill="#8c6d31"/>
+<line x1="495.5" y1="323.4" x2="495.5" y2="321.7" stroke="#000"/>
+<text x="495.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">48607</text>
+<rect x="511" y="323.3" width="19" height="152.7" fill="#d62728"/>
+<line x1="520.5" y1="324.2" x2="520.5" y2="322.5" stroke="#000"/>
+<text x="520.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">48366</text>
+<text x="685.0" y="300.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222">overload</text>
+<line x1="600" y1="476" x2="810" y2="476" stroke="#888"/>
+<text x="596.0" y="480.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">0</text>
+<text x="596.0" y="325.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">106690</text>
+<rect x="606" y="373.0" width="19" height="103.0" fill="#444444"/>
+<line x1="615.5" y1="373.7" x2="615.5" y2="372.3" stroke="#000"/>
+<text x="615.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">70902</text>
+<rect x="631" y="321.2" width="19" height="154.8" fill="#e6550d"/>
+<line x1="640.5" y1="321.3" x2="640.5" y2="321.0" stroke="#000"/>
+<text x="640.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">106572</text>
+<rect x="656" y="340.6" width="19" height="135.4" fill="#3182bd"/>
+<line x1="665.5" y1="341.1" x2="665.5" y2="340.1" stroke="#000"/>
+<text x="665.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">93203</text>
+<rect x="681" y="339.5" width="19" height="136.5" fill="#9e9ac8"/>
+<line x1="690.5" y1="339.9" x2="690.5" y2="339.1" stroke="#000"/>
+<text x="690.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">93947</text>
+<rect x="706" y="340.7" width="19" height="135.3" fill="#756bb1"/>
+<line x1="715.5" y1="341.2" x2="715.5" y2="340.2" stroke="#000"/>
+<text x="715.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">93153</text>
+<rect x="731" y="340.9" width="19" height="135.1" fill="#31a354"/>
+<line x1="740.5" y1="341.4" x2="740.5" y2="340.5" stroke="#000"/>
+<text x="740.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">92983</text>
+<rect x="756" y="340.4" width="19" height="135.6" fill="#8c6d31"/>
+<line x1="765.5" y1="340.8" x2="765.5" y2="339.9" stroke="#000"/>
+<text x="765.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">93342</text>
+<rect x="781" y="340.7" width="19" height="135.3" fill="#d62728"/>
+<line x1="790.5" y1="341.2" x2="790.5" y2="340.3" stroke="#000"/>
+<text x="790.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">93096</text>
+<text x="955.0" y="300.0" font-family="Segoe UI, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#222222">failure</text>
+<line x1="870" y1="476" x2="1080" y2="476" stroke="#888"/>
+<text x="866.0" y="480.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">0</text>
+<text x="866.0" y="325.0" font-family="Segoe UI, Arial, sans-serif" font-size="10" text-anchor="end" fill="#222222">96203</text>
+<rect x="876" y="371.0" width="19" height="105.0" fill="#444444"/>
+<line x1="885.5" y1="372.1" x2="885.5" y2="369.9" stroke="#000"/>
+<text x="885.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">65182</text>
+<rect x="901" y="321.2" width="19" height="154.8" fill="#e6550d"/>
+<line x1="910.5" y1="321.5" x2="910.5" y2="321.0" stroke="#000"/>
+<text x="910.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">96051</text>
+<rect x="926" y="338.6" width="19" height="137.4" fill="#3182bd"/>
+<line x1="935.5" y1="339.0" x2="935.5" y2="338.2" stroke="#000"/>
+<text x="935.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">85280</text>
+<rect x="951" y="337.1" width="19" height="138.9" fill="#9e9ac8"/>
+<line x1="960.5" y1="337.6" x2="960.5" y2="336.7" stroke="#000"/>
+<text x="960.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">86183</text>
+<rect x="976" y="338.3" width="19" height="137.7" fill="#756bb1"/>
+<line x1="985.5" y1="338.7" x2="985.5" y2="337.8" stroke="#000"/>
+<text x="985.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">85480</text>
+<rect x="1001" y="338.3" width="19" height="137.7" fill="#31a354"/>
+<line x1="1010.5" y1="338.7" x2="1010.5" y2="337.9" stroke="#000"/>
+<text x="1010.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">85449</text>
+<rect x="1026" y="338.6" width="19" height="137.4" fill="#8c6d31"/>
+<line x1="1035.5" y1="339.0" x2="1035.5" y2="338.2" stroke="#000"/>
+<text x="1035.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">85278</text>
+<rect x="1051" y="338.5" width="19" height="137.5" fill="#d62728"/>
+<line x1="1060.5" y1="339.0" x2="1060.5" y2="338.0" stroke="#000"/>
+<text x="1060.5" y="489.0" font-family="Segoe UI, Arial, sans-serif" font-size="9" text-anchor="middle" fill="#222222">85332</text>
+</svg>
