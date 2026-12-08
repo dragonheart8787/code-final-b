@@ -38,7 +38,7 @@
 | 無條件進入 | ✔ | `basics.passengers_board_regardless…` |
 | 客滿不停留接客 | ✔ | `basics.full_car_passes…` |
 | 客滿有人下車仍停 | ✔ | 同上 |
-| 下車後有空位可接載 | △ | 非 1F 成立；1F 受 3.4 限制（解讀 B3） |
+| 下車後有空位可接載 | △ | 非 1F 成立；1F 在預設 `designated_or_unloading` 下，非指定車於開門瞬間可接載（解讀 B3）：`golden.undesignated_car…`、`dispatch.unloading_car_takes…` |
 | 顯示載客數 | ✔ | `ui.riders…` |
 | 0～9 數字、10 為 A | ✔ | `basics.load_symbol_ten_is_A` |
 
@@ -47,7 +47,7 @@
 | 規格 | 狀態 | 驗收／備註 |
 |---|---|---|
 | 非 1F 派最近且具資格電梯 | ✔ | `dispatch.nearest…`、`dispatch.equal_distance…`、`dispatch.full_nearest_car…` |
-| 1F 由使用量最低電梯開門 | △ | `dispatch.lobby_uses_lowest_usage…`（解讀 B3～B5） |
+| 1F 由使用量最低電梯開門 | △ | `dispatch.lobby_uses_lowest_usage…`（解讀 B3～B5；另一解讀以 `lobbyBoardingRule=designated_only` 提供） |
 | 處理尚未抵達 1F | △ | 派往 1F 並等待它（解讀 B5） |
 | 使用量 =（人數+3）× 樓層 | △ | `basics.usage_adds…`（解讀 A5：每移動一層累加） |
 | 空車移動也產生使用量 | ✔ | 同上 |
@@ -94,7 +94,7 @@
 | 故障與恢復 | ✔ |
 | 即時儀表板、ASCII 折線圖、熱度、等待分布 | ✔ |
 | CSV、JSON、事件紀錄 | ✔ |
-| 30 種子 × 10,000 實驗與統計 | ✔ |
+| 30 種子 × 10,000 實驗與統計 | ✔（對兩種 Teacher 變體分別比較） |
 | 存讀檔 | ✔ |
 | Windows + PDCurses、Linux + ncurses、無 curses 建置 | ✔ |
 | CI | ✔ |

@@ -1,26 +1,47 @@
 # 測試報告
 
-以下都是實際執行的結果（2026-12-08）。
+以下都是實際執行的結果（2026-12-08，加入 `lobbyBoardingRule` 之後重跑）。
 
 ## 環境與結果
 
 | 建置 | 工具 | 結果 |
 |---|---|---|
-| Windows 11、Release、`/W4`（開發時另開 `/WX`） | MSVC 19.51、CMake 4.4.2、PDCurses 3.9 | 5/5 套件通過 |
-| Windows、MSVC AddressSanitizer（不含介面） | 同上 | 75/75，無 ASan 訊息 |
-| Linux（WSL Ubuntu）、`-Werror` | g++ 15.2、CMake 4.2.3、ncurses 6.6 | 5/5 套件通過 |
-| Linux、ASan + UBSan（含 LeakSanitizer） | 同上 | 5/5 套件通過，無 sanitizer 訊息 |
+| Windows 11、Release、`/W4`（開發時另開 `/WX`） | MSVC 19.51、CMake 4.4.2、PDCurses 3.9 | 6/6 套件通過 |
+| Windows、MSVC AddressSanitizer | 同上 | 82/82，無 ASan 訊息 |
+| Linux（WSL Ubuntu）、`-Werror` | g++ 15.2、CMake 4.2.3、ncurses 6.6 | 6/6 套件通過 |
+| Linux、ASan + UBSan（含 LeakSanitizer） | 同上 | 6/6 套件通過，無 sanitizer 訊息 |
 | GitHub Actions | ubuntu-latest、windows-latest、無 curses、sanitizers | 見 repo 的 Actions 頁面 |
 
-合計 **75 個測試、113,631 項檢查，0 失敗**。
+合計 **82 個測試、118,321 項檢查，0 失敗**。
 
 | 套件 | 測試數 | 檢查數 | 內容 |
 |---|---|---|---|
-| basics | 21 | 14,932 | 老師基本規格、統計公式、設定驗證 |
-| dispatch | 18 | 96,376 | 派車規則、各演算法、故障、無停滯與無遺漏呼叫 |
-| system | 15 | 1,930 | 重現性、干預、存讀檔、壓力、400 組隨機設定 |
+| basics | 21 | 19,479 | 老師基本規格、統計公式、設定驗證 |
+| dispatch | 19 | 96,376 | 派車規則、各演算法、故障、無停滯與無遺漏呼叫 |
+| system | 17 | 1,976 | 重現性、干預、存讀檔、state hash、壓力、400 組隨機設定 |
 | ui | 11 | 263 | 版面（多種尺寸）、按鍵、暫停／速度不影響結果 |
-| experiments | 10 | 130 | 情境、需求公平性、統計量、最佳化器、匯出 |
+| experiments | 10 | 223 | 情境、需求公平性、兩種 Teacher 比較、統計量、最佳化器、匯出 |
+| golden | 4 | 4 | 手算黃金軌跡 |
+
+## 手算黃金軌跡
+
+期望值依規則手算、寫在 `tests/test_golden.cpp` 的註解中，於 `de61e86` 提交後才第一次執行。
+
+| 軌跡 | 比對項數 | 提交後首次執行（舊 1F 規則） | 實作新規則後 |
+|---|---|---|---|
+| 1 單一乘客完整生命週期 | 23 | 全部相符 | 全部相符 |
+| 2 三台車同距的指派 | 17 | 全部相符 | 全部相符 |
+| 3 非指定車在 1F 下客後順便載客 | 19 | 11 項不符（新規則尚未實作；實際值等於同一註解中手算的 `designated_only`） | 全部相符 |
+
+期望值沒有修改過。`de61e86` 的 CI 因軌跡 3 而失敗，屬預期。主要手算值（實際值相同）：
+
+| 軌跡 | 手算值 |
+|---|---|
+| 1 | 登梯 t2、進入車廂 t4、抵達 4F t10、再次請求並登梯 t30、離開系統 t38；候梯 2、搭乘 16、E1 使用量 24 |
+| 2(a) | 指派 E2（同距、使用量低、編號小），t5 登梯、t17 離開；使用量 30／36／10 |
+| 2(b) | 使用量全 0 時指派 E1，t5 登梯 |
+| 3 | 非指定的 E1 於 t7 下客並接走 L1、L2；開門中到達的 L3 由指定的 E2 在 t25 接走；候梯總和 32、使用量 128／57／50 |
+| 3（`designated_only`） | L1～L3 都在 t23 由 E2 接走；候梯總和 62、使用量 108／65／50 |
 
 ## 規格 16 對照
 
@@ -40,6 +61,7 @@
 | 零乘客、完整生命週期、150 人 | `system.zero_passengers`、`system.single_passenger…`、`system.full_house…` |
 | 重現性、存讀檔 | `system.same_seed…`、`system.save_and_load_continue_identically` |
 | Classic 不受 Advanced 影響 | `system.classic_mode_is_not_affected…`、`system.classic_run_regression` |
+| 1F 規則：行為、存檔、驗證、state hash | `dispatch.unloading_car_takes…`、`system.lobby_rule_is_saved…`、`system.lobby_rule_changes_the_state_hash…`、`basics.invalid_configurations_are_rejected` |
 | Headless 與 UI 一致 | `ui.rendering_does_not_change_the_simulation`、`ui.pause_step_and_speed…` |
 | 終端尺寸變動 | `ui.every_page_renders_at_many_sizes`、`ui.small_terminals…`、下方 tmux 操作 |
 | 無永久等待 | `dispatch.long_waiting_calls_are_not_starved`、`experiments.drain_phase…`、`system.random_configurations…` |
@@ -52,16 +74,18 @@
 - **Linux ncurses**：用 tmux 在 80×24 實際操作主選單、Classic、新增乘客、召回、
   在 Classic 按 `M` 被拒、統計／檢視／說明頁、Benchmark、Sandbox、讀檔、匯出，
   並動態改成 60×20、30×10、130×30，程式正常結束（exit 0）。
-  之後修改的 `I` 鍵與趨勢圖由單元測試與 `elevate_cli snapshot` 驗證，未再重跑 tmux。
+  本次修改後以同一腳本重跑一次（含兩列 Teacher 的 Benchmark 畫面），exit 0。
+  `I` 鍵由單元測試驗證，腳本沒有按到它。
 
 ## 其他檢查
 
 | 檢查 | 方法 | 結果 |
 |---|---|---|
 | 存檔讀取器穩健性 | 1,500 個隨機突變的存檔，用 ASan+UBSan 版重播 | 無崩潰、無 sanitizer 訊息；1,493 拒絕、7 通過雜湊驗證 |
-| 記憶體成長 | 10⁵／10⁶／10⁷ 回合峰值 RSS | 11.8／12.0／12.0 MB |
-| 跨平台一致性 | 主實驗 1,920 次，MSVC 對 g++ | 除 commit 欄外完全相同 |
+| 記憶體成長 | 10⁵／10⁶／10⁷ 回合峰值 RSS | 約 12 MB，未成長 |
+| 跨平台一致性 | 主實驗 2,160 次，MSVC 對 g++ | 除 commit 欄外完全相同 |
 | 重跑一致性 | 同一版程式重跑主實驗 | 完全相同 |
+| 舊行為等價性 | 種子 3000–3029：`designated_only` 1,920 次；其他策略新預設 1,680 次 | 與上一輪逐筆相同 |
 | 命令列錯誤輸入 | 非數字、超出範圍、未知名稱、不存在的檔案 | 皆回報錯誤訊息並以非 0 結束 |
 
 突變測試與量測腳本是一次性工具，沒有收進 repo。

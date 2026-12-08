@@ -95,14 +95,26 @@ python scripts\make_charts.py
 
 ## 實驗結果摘要
 
-30 個種子 × 10,000 時間單位，詳見 [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md)。
+30 個種子（4000–4029）× 10,000 時間單位，詳見 [docs/BENCHMARK_REPORT.md](docs/BENCHMARK_REPORT.md)。
+Teacher 有兩種對 1F 規則的解讀（設定 `lobbyBoardingRule`，見
+[docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md) B3），**兩者都未經老師確認**：
+`designated_or_unloading`（預設）與 `designated_only`。
 
-- 老師的 Normal 人流（每單位時間 1F 出現 0～2 人）**超過三台電梯的運能**：系統長期頂在 150 人上限。
-- Normal 情境含未完成的平均候梯時間：Teacher 185.6、FCFS 106.7、Cost-Based 117.6。
-- 改善的代價：其他演算法的**總**使用量比 Teacher 高（壅塞情境多運了約兩到四成的趟次，換算每趟反而略省）。
-- Cost-Based、Predictive、Adaptive 與 LOOK 差距很小；Predictive 在低流量多花使用量卻沒有降低候梯時間。
-- 與 Teacher 的差距很大部分取決於本專案對「1F 由使用量最低電梯開門」的解讀
-  （[docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md) B3～B5），不應解讀為老師規則本身的定論。
+Normal 情境，含未完成的平均候梯時間：
+
+| 策略 | 平均候梯 | 相對 Teacher or_unloading | 相對 Teacher designated_only |
+|---|---|---|---|
+| Teacher or_unloading | 117.9 | — | 改善 35.8% |
+| Teacher designated_only | 183.5 | — | — |
+| FCFS | 106.7 | 改善 9.5% | 改善 41.8% |
+| LOOK | 117.7 | 改善 0.1%（無差異） | 改善 35.9% |
+| Cost-Based | 117.8 | 改善 0.0%（無差異） | 改善 35.8% |
+
+- 壅塞情境中，與 Teacher designated_only 的差距 97%～100% 來自該 1F 解讀。
+- 相對 Teacher or_unloading，LOOK／Cost 等只在非壅塞情境明顯較好（evening、low 約
+  +33%～+37%，event 約 +9%～+10%）；morning、lunch 的 P95 反而較差。
+- 老師的 Normal 人流**超過三台電梯的運能**：系統長期頂在 150 人上限。
+- Predictive 在低流量多花使用量卻沒有降低候梯時間；權重最佳化沒有改善主要指標。
 
 ## 文件
 

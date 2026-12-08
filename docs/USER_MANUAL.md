@@ -92,6 +92,10 @@ elevate_cli replay elevate.sav
 
 `--set` 可用的鍵與老師規格的預設值由 `elevate_cli list` 列出。
 
+Teacher 的 1F 行為可用 `--set lobbyBoardingRule=designated_only` 改回舊解讀（預設
+`designated_or_unloading`，見 ASSUMPTIONS B3）。Sandbox 選單沒有這個切換。
+`bench` 在未指定此鍵時會把 Teacher 的兩種變體都跑一遍。
+
 ## 常見問題
 
 | 狀況 | 處理 |
