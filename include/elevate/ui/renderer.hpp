@@ -30,8 +30,8 @@ void renderMenu(Canvas& canvas, const std::string& title, const std::vector<std:
 void renderText(Canvas& canvas, const std::string& title, const std::vector<std::string>& lines,
                 int firstLine, const std::string& footer);
 
-// Column chart of the newest `width` values; the top row is the maximum.
-std::vector<std::string> columnChart(const std::deque<int>& values, int width, int height);
+// Line chart of the newest values; the top row is the maximum.
+std::vector<std::string> lineChart(const std::deque<int>& values, int width, int height);
 std::vector<std::string> helpLines();
 
 }  // namespace elevate::ui

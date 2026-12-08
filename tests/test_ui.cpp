@@ -135,6 +135,20 @@ TEST(ui, advanced_keys_switch_algorithm_scenario_and_failures) {
     CHECK(contains(s.view().message, "no such elevator"));
 }
 
+TEST(ui, inspect_and_tab_keys_switch_pages) {
+    Session s = makeSession(SessionMode::Classic);
+    s.handleKey('i');
+    CHECK(s.view().page == Page::Inspect);
+    s.handleKey('i');
+    CHECK(s.view().page == Page::Building);
+    s.handleKey('	');
+    CHECK(s.view().page == Page::Statistics);
+    s.handleKey('h');
+    CHECK(s.view().page == Page::Help);
+    s.handleKey('q');  // any key leaves the help page, it does not quit
+    CHECK(s.view().page == Page::Building);
+}
+
 TEST(ui, pause_step_and_speed_do_not_change_results) {
     Session slow = makeSession(SessionMode::Classic);
     Session fast = makeSession(SessionMode::Classic);
@@ -165,11 +179,11 @@ TEST(ui, save_and_load_keys) {
     std::remove("elevate_test_session.sav");
 }
 
-TEST(ui, column_chart_scales_to_the_maximum) {
+TEST(ui, line_chart_scales_to_the_maximum) {
     const std::deque<int> values{0, 5, 10};
-    const auto chart = columnChart(values, 10, 2);
+    const auto chart = lineChart(values, 10, 2);
     CHECK_EQ(chart.size(), static_cast<std::size_t>(2));
-    CHECK_EQ(chart[0], std::string("  10|  #"));
-    CHECK_EQ(chart[1], std::string("   0| ##"));
-    CHECK(columnChart(values, 4, 2).empty());
+    CHECK_EQ(chart[0], std::string("  10|  *"));
+    CHECK_EQ(chart[1], std::string("   0|** "));
+    CHECK(lineChart(values, 4, 2).empty());
 }

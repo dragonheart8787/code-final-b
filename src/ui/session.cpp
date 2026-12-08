@@ -124,6 +124,8 @@ bool Session::handleKey(int key) {
             }
             break;
         case 'I':
+            view_.page = view_.page == Page::Inspect ? Page::Building : Page::Inspect;
+            break;
         case kKeyTab:
             view_.page = view_.page == Page::Building     ? Page::Statistics
                          : view_.page == Page::Statistics ? Page::Inspect

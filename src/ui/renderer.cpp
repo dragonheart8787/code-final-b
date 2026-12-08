@@ -230,7 +230,7 @@ void buildingPage(Canvas& c, const Simulation& sim, const ViewState& view) {
         const int px = 82;
         const int pw = c.width() - px;
         c.text(px, 1, "WAITING PEOPLE OVER TIME", Style::Header);
-        const auto chart = columnChart(sim.waitingHistory(), pw - 1, 9);
+        const auto chart = lineChart(sim.waitingHistory(), pw - 1, 9);
         for (std::size_t i = 0; i < chart.size(); ++i) c.text(px, 2 + static_cast<int>(i), chart[i], Style::Up);
         c.text(px, 13, "CUMULATIVE USAGE", Style::Header);
         long long high = 1;
@@ -278,7 +278,7 @@ void statisticsPage(Canvas& c, const Simulation& sim, const ViewState& view) {
     }
 
     c.text(0, 12, "WAITING PEOPLE OVER TIME", Style::Header);
-    const auto chart = columnChart(sim.waitingHistory(), 44, 7);
+    const auto chart = lineChart(sim.waitingHistory(), 44, 7);
     for (std::size_t i = 0; i < chart.size(); ++i) c.text(0, 13 + static_cast<int>(i), chart[i], Style::Up);
 
     // Distribution of finished waiting times.
@@ -303,6 +303,7 @@ void statisticsPage(Canvas& c, const Simulation& sim, const ViewState& view) {
         const char h = heatSymbol(sim.predictor().rate(f));
         heat += format("%c%c ", floorSymbol(f), h == ' ' ? '_' : h);
     }
+    heat += format(" up %.0f%%", 100.0 * sim.predictor().upShare());
     c.text(0, 20, heat);
     std::string usage = "Usage per car:";
     for (const Elevator& e : sim.elevators()) {
@@ -382,20 +383,30 @@ void smallPage(Canvas& c, const Simulation& sim) {
 
 }  // namespace
 
-std::vector<std::string> columnChart(const std::deque<int>& values, int width, int height) {
+std::vector<std::string> lineChart(const std::deque<int>& values, int width, int height) {
     std::vector<std::string> rows;
     if (width < 8 || height < 2) return rows;
-    const int plot = width - 5;
-    const int count = std::min<int>(plot, static_cast<int>(values.size()));
-    const int start = static_cast<int>(values.size()) - count;
+    // The whole history is shown: when it is longer than the plot, each column
+    // is the average of a bucket of consecutive samples.
+    const int total = static_cast<int>(values.size());
+    const int columns = std::min(width - 5, total);
+    std::vector<int> points;
+    for (int c = 0; c < columns; ++c) {
+        const int from = c * total / columns;
+        const int to = (c + 1) * total / columns;
+        long long sum = 0;
+        for (int i = from; i < to; ++i) sum += values[i];
+        points.push_back(static_cast<int>((sum + (to - from) / 2) / (to - from)));
+    }
     int high = 1;
-    for (int i = start; i < static_cast<int>(values.size()); ++i) high = std::max(high, values[i]);
+    for (int v : points) high = std::max(high, v);
     for (int r = 0; r < height; ++r) {
-        const int level = height - r;  // height .. 1
+        const int level = height - r;  // height (top) .. 1 (bottom)
         std::string line = r == 0 ? format("%4d|", high) : (r == height - 1 ? "   0|" : "    |");
-        for (int i = start; i < static_cast<int>(values.size()); ++i) {
-            // A column reaches this row when the value is at least the row's share.
-            line.push_back(values[i] * height > (level - 1) * high && values[i] > 0 ? '#' : ' ');
+        for (int v : points) {
+            // One mark per column, on the row that covers its value.
+            const int mine = std::max(1, (v * height + high - 1) / high);
+            line.push_back(mine == level ? '*' : ' ');
         }
         rows.push_back(line);
     }
@@ -413,7 +424,7 @@ std::vector<std::string> helpLines() {
         "  M           next dispatch algorithm     (not in Classic Mode)",
         "  F           next traffic scenario       (not in Classic Mode)",
         "  E then 1-8  fail / recover an elevator  (not in Classic Mode)",
-        "  I / TAB     building, statistics, inspect pages",
+        "  TAB         next page               I   inspect passengers / elevators",
         "  S / L       save / load elevate.sav     X  export CSV and JSON",
         "  H           this help                   Q  back to menu",
         "SYMBOLS",
