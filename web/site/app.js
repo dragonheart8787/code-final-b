@@ -1,5 +1,6 @@
 // User interface only: every rule, decision and number comes from the C++
-// engine through the bridge. This file draws the snapshot and forwards actions.
+// engine through the bridge. This file shows the snapshot and forwards actions;
+// building.js draws the cross section.
 "use strict";
 
 (function () {
@@ -22,6 +23,12 @@
         ["completedPassengers", "已離開人數"], ["rejected", "被拒人數"],
         ["totalUsage", "總使用量"],
     ];
+    // The few values shown next to the building; the rest is in the details.
+    const KEY_METRICS = [
+        ["tick", "時間（tick）"], ["waiting", "候梯人數"],
+        ["meanWaitWithPending", "平均候梯"], ["maxWait", "最大候梯"],
+        ["completedTrips", "完成趟次"],
+    ];
     const WAITING_SHOWN = 20;
     const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -31,6 +38,8 @@
     let lastTime = 0;
     let carCount = 0;
     let broken = false;
+    let scene = null;
+    let runId = 0;  // a new run or a loaded file: positions jump, nothing moves
 
     function show(id) {
         for (const other of ["loading", "failed", "app"]) $(other).hidden = other !== id;
@@ -122,6 +131,7 @@
         guard(() => {
             engine.advance(seconds);
             render();
+            scene.frame(now);
         });
         requestAnimationFrame(frame);
     }
@@ -138,7 +148,8 @@
         if (node.textContent !== String(text)) node.textContent = String(text);
     }
 
-    function buildBuilding(cars) {
+    // Text tables: the same state for screen readers and for checking the drawing.
+    function buildTables(cars) {
         carCount = cars;
         const head = element("tr");
         head.append(element("th", "樓層"), element("th", "候梯（目的地）"),
@@ -184,7 +195,7 @@
         const s = JSON.parse(text);
         if (text === lastSnapshot) return s;
         lastSnapshot = text;
-        if (s.cars.length !== carCount) buildBuilding(s.cars.length);
+        if (s.cars.length !== carCount) buildTables(s.cars.length);
         const classic = s.mode === "CLASSIC";
 
         setText($("flag-mode"), classic ? "Classic Mode" : s.mode === "SANDBOX" ? "Sandbox" : "Advanced Mode");
@@ -224,16 +235,20 @@
 
         const values = Object.assign({ tick: s.tick }, s.metrics);
         values.active = `${s.metrics.active} / ${s.metrics.cap}`;
-        METRICS.forEach(([name], i) => {
-            const value = values[name];
-            setText($("metrics").tBodies[0].rows[i].cells[1],
-                typeof value === "number" && !Number.isInteger(value) ? value.toFixed(1) : value);
-        });
+        for (const [id, list] of [["metrics", METRICS], ["key-metrics", KEY_METRICS]]) {
+            list.forEach(([name], i) => {
+                const value = values[name];
+                setText($(id).tBodies[0].rows[i].cells[1],
+                    typeof value === "number" && !Number.isInteger(value) ? value.toFixed(1) : value);
+            });
+        }
 
         [...$("failures").children].forEach((button, i) => {
             button.disabled = classic;
             setText(button, `E${i + 1} ${s.cars[i].state === "OUT_OF_SERVICE" ? "復原" : "故障"}`);
         });
+        // Last, so that every other change in height has already happened.
+        scene.update(s, runId);
         return s;
     }
 
@@ -309,6 +324,7 @@
                 return;
             }
             lastSnapshot = "";
+            runId++;
             syncForm(render());
         });
     }
@@ -351,6 +367,7 @@
                 window.alert("無法載入存檔：" + engine.error());
                 return;
             }
+            runId++;
             syncForm(render());
         }), 30);
     }
@@ -359,11 +376,17 @@
         fill($("algorithm"), options.algorithms.map((a) => [a.key, a.name]));
         fill($("scenario"), options.scenarios.map((s) => [s.key, s.name]));
         fill($("rule"), options.lobbyRules.map((r) => [r, RULE_NAMES[r] || r]));
-        $("metrics").tBodies[0].replaceChildren(...METRICS.map(([, label]) => {
-            const row = element("tr");
-            row.append(element("th", label), element("td"));
-            return row;
-        }));
+        for (const [id, list] of [["metrics", METRICS], ["key-metrics", KEY_METRICS]]) {
+            $(id).tBodies[0].replaceChildren(...list.map(([, label]) => {
+                const row = element("tr");
+                row.append(element("th", label), element("td"));
+                return row;
+            }));
+        }
+        scene = window.BuildingView.create($("scene"), $("scene-box"), options.floors);
+        const refit = () => guard(() => scene.resize());
+        window.addEventListener("resize", refit);
+        new ResizeObserver(refit).observe($("scene-box"));
         $("floors").replaceChildren(...options.floors.map((floor) => {
             const button = element("button", floor.label);
             button.type = "button";
@@ -398,8 +421,9 @@
             if (event.ctrlKey || event.metaKey || event.altKey || broken) return;
             const tag = event.target.tagName;
             if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-            // A focused button already reacts to space and enter by itself.
-            if (tag === "BUTTON" && (event.key === " " || event.key === "Enter")) return;
+            // A focused button or section title reacts to space and enter by itself.
+            if ((tag === "BUTTON" || tag === "SUMMARY") &&
+                (event.key === " " || event.key === "Enter")) return;
             const key = event.key;
             if (key.length !== 1) return;
             if (key === "s" || key === "S") download();

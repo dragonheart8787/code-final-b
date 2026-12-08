@@ -56,6 +56,17 @@ std::string floorSymbols(FloorMask mask) {
     return out;
 }
 
+// Passenger ids as a JSON array: they let the page tell who stepped in or out.
+template <class Slots>
+std::string ids(const Simulation& sim, const Slots& slots) {
+    std::string out = "[";
+    for (int slot : slots) {
+        if (out.size() > 1) out.push_back(',');
+        out += std::to_string(sim.passenger(slot).id);
+    }
+    return out + "]";
+}
+
 std::string snapshot() {
     const Simulation& sim = gSession->simulation();
     const ui::ViewState& view = gSession->view();
@@ -72,6 +83,7 @@ std::string snapshot() {
       << ",\"scenarioName\":" << quoted(scenarioName(config.scenario))
       << ",\"lobbyRule\":" << quoted(lobbyRuleKey(config.lobbyBoardingRule))
       << ",\"intervened\":" << (sim.hasManualIntervention() ? "true" : "false")
+      << ",\"ticksPerFloor\":" << config.building.ticksPerFloor
       << ",\"deviations\":[";
     const auto deviations = teacherDeviations(config);
     for (std::size_t i = 0; i < deviations.size(); ++i) o << (i ? "," : "") << quoted(deviations[i]);
@@ -92,12 +104,14 @@ std::string snapshot() {
         for (int slot : sim.queue(f)) waiting.push_back(floorSymbol(sim.passenger(slot).destination));
         o << (f ? "," : "") << "{\"label\":" << quoted(floorLabel(f))
           << ",\"waiting\":" << quoted(waiting) << ",\"staying\":" << sim.stayingCount(f)
-          << ",\"assignee\":" << sim.hallAssignee(f) + 1 << "}";
+          << ",\"assignee\":" << sim.hallAssignee(f) + 1
+          << ",\"queue\":" << ids(sim, sim.queue(f)) << "}";
     }
     o << "],\"cars\":[";
     for (const Elevator& e : sim.elevators()) {
         std::string riders;
         for (int slot : e.onboard) riders.push_back(floorSymbol(sim.passenger(slot).destination));
+        const std::string boardingOrder = riders;  // same order as riderIds
         std::sort(riders.begin(), riders.end());
         o << (e.id ? "," : "") << "{\"floor\":" << e.floor << ",\"state\":" << quoted(toString(e.state))
           << ",\"direction\":" << quoted(toString(e.direction)) << ",\"load\":" << e.load()
@@ -106,7 +120,12 @@ std::string snapshot() {
           << ",\"calls\":" << quoted(floorSymbols(carCallMask(sim, e.id)))
           << ",\"stops\":" << quoted(floorSymbols(targetMask(sim, e.id)))
           << ",\"usage\":" << e.totalUsage << ",\"distance\":" << e.totalDistance
-          << ",\"trips\":" << e.completedTrips << "}";
+          << ",\"trips\":" << e.completedTrips
+          << ",\"riderIds\":" << ids(sim, e.onboard)
+          << ",\"riderTo\":" << quoted(boardingOrder)
+          << ",\"moveRemaining\":" << e.moveRemaining
+          << ",\"doorRemaining\":" << e.doorRemaining
+          << ",\"doorElapsed\":" << e.doorElapsed << "}";
     }
     o << "]}";
     return o.str();

@@ -81,13 +81,43 @@ input[type="text"] { display: block; width: 100%; }
 #flags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 10px; }
 .tag { border: 1px solid var(--ink); padding: 2px 8px; font-weight: 700; }
 .tag.alert { border: 2px solid var(--alert); color: var(--alert); }
-#deviations { flex-basis: 100%; margin: 0; padding-left: 20px; color: var(--alert); font-size: 0.85rem; }
+#deviations { margin: 8px 0; padding-left: 20px; color: var(--alert); font-size: 0.85rem; }
 #deviations:empty { display: none; }
-#message { min-height: 1.55em; color: var(--accent); }
 
-.columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; }
+/* The building is the main thing; everything else sits beside or below it. */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; }
 @media (min-width: 900px) {
-    .columns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    .stage { grid-template-columns: minmax(0, 1fr) 320px; }
+}
+.controls { flex-wrap: nowrap; margin: 8px 0 2px; }
+.controls button { flex: 0 1 5.5rem; min-width: 0; padding-left: 2px; padding-right: 2px; white-space: nowrap; }
+.controls output { flex: 0 0 auto; }
+#message {
+    margin: 0 0 2px;
+    height: 1.4em;
+    line-height: 1.4;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--accent);
+    font-size: 0.85rem;
+}
+
+details { border-top: 1px solid var(--line); }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; padding: 11px 0; font-weight: 700; }
+#key-metrics { border-top: 2px solid var(--ink); }
+#key-metrics td { font-size: 1.15rem; font-weight: 700; }
+
+@media (max-width: 520px) {
+    main, header.top, footer { padding-left: 8px; padding-right: 8px; }
+    header.top { padding-top: 4px; padding-bottom: 2px; gap: 0 16px; }
+    h1 { font-size: 1.3rem; }
+    nav { gap: 0 14px; font-size: 0.9rem; }
+    #flags { padding-top: 6px; gap: 3px 8px; font-size: 0.8rem; line-height: 1.35; }
+    .tag { padding: 0 5px; }
+    .controls { gap: 4px; margin-top: 6px; }
+    .controls button { flex-grow: 1; }
 }
 
 .scroll { overflow-x: auto; }
@@ -138,3 +168,43 @@ svg.chart line { stroke: var(--ink); stroke-width: 1.5; }
 
 .prose { max-width: 70ch; }
 .prose li { margin: 4px 0; }
+
+/* Building cross section: flat colour planes, square edges. */
+#scene-box { width: 100%; }
+#scene { display: block; font-family: "Segoe UI", system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+#scene text { fill: var(--ink); }
+#scene .shaft-back { fill: #dcd5c4; }
+#scene .shaft-back.fault { fill: #dcbdb3; }
+#scene .slab { stroke: var(--soft); stroke-width: 1; }
+#scene .slab.roof { stroke: var(--ink); stroke-width: 2; }
+#scene .wall { stroke: var(--line); stroke-width: 1; }
+#scene .rail { stroke: #8a8375; stroke-width: 1; }
+#scene .machine { fill: #5d584e; }
+#scene .sheave { fill: var(--sheet); stroke: var(--ink); stroke-width: 1; }
+#scene .machine-name { fill: var(--sheet); font-weight: 700; }
+#scene .floor-name { font-weight: 700; }
+#scene .lamp { fill: none; stroke: var(--line); stroke-width: 1; }
+#scene .lamp.lit { fill: #b35a12; stroke: var(--ink); }
+#scene .assignee { font-weight: 700; }
+#scene .staying { fill: var(--muted); }
+#scene .staying.none { fill: var(--line); }
+#scene .more { font-weight: 700; }
+#scene .call-mark { fill: var(--accent); }
+#scene .cable { stroke: var(--ink); stroke-width: 1.5; }
+#scene .cable.fault { stroke: var(--alert); stroke-width: 2.5; }
+#scene .car-frame { fill: #4d4a43; }
+#scene .car-inside { fill: #efe3c4; }
+#scene .car-floor { stroke: #8a6f45; stroke-width: 2; }
+#scene .door { fill: #aaa597; stroke: #4d4a43; stroke-width: 1; }
+#scene .grip { stroke: #4d4a43; stroke-width: 1.5; }
+#scene .indicator { fill: #f1d9a8; font-weight: 700; }
+#scene .indicator-arrow { fill: #f1d9a8; }
+#scene .person { fill: #2e4752; }
+#scene .person.rider { fill: #4a3b2b; }
+#scene .person.leaving { fill: #6b5a43; }
+#scene .person text { fill: var(--sheet); font-weight: 700; }
+#scene .fault .car-frame { fill: var(--alert); }
+#scene .fault .door { fill: #b9786a; stroke: var(--alert); }
+#scene .fault-cross { stroke: var(--alert); stroke-width: 3; }
+#scene .fault-plate { fill: var(--alert); }
+#scene .fault-text { fill: var(--sheet); font-weight: 700; }
