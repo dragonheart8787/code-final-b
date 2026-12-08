@@ -47,6 +47,7 @@
 - 同意下載 PDCurses
 - 授權合併到 `main`
 - 轉交的網頁版指示中包含下載 emsdk 的同意（指示文字由上述 AI 對話撰寫）
+- 在 repo 設定中開啟 GitHub Pages（Claude Code 沒有更改 repo 設定）
 
 組員之後的審查、修改、測試與錄影，請由組員本人如實補充於下方。**不要由 AI 代寫。**
 
