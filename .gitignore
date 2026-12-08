@@ -1,0 +1,35 @@
+# Build output
+build/
+build-*/
+out/
+*.obj
+*.o
+*.exe
+*.dll
+*.lib
+*.a
+*.pdb
+*.ilk
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Local tool settings and transcripts
+.claude/
+
+# Python
+__pycache__/
+
+# Runtime output (curated results are committed under experiments/results/)
+/results/
+*.sav
+*.log
