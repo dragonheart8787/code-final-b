@@ -23,6 +23,11 @@ public:
 
     // Returns false when the user wants to leave the simulation screen.
     bool handleKey(int key);
+    // Direct forms of the M, F and E keys for front ends with selection lists.
+    // They follow the same Classic Mode restriction; false when refused.
+    bool chooseAlgorithm(AlgorithmId algorithm);
+    bool chooseScenario(ScenarioId scenario);
+    bool toggleElevator(int car);
     // Run the ticks due after `seconds` of wall clock time (display speed only).
     void advance(double seconds);
 

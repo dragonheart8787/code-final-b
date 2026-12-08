@@ -34,6 +34,12 @@ Linux 另跑 `-DELEVATE_SANITIZE=address,undefined`。測試二進位可指定�
 實作 `IDispatchStrategy`，在 `algorithms/factory.cpp` 註冊，擴充 `AlgorithmId`、
 `kAlgorithmCount` 與名稱表。現有測試會自動以「無停滯、無遺漏呼叫、可清空」檢查所有策略。
 
+## 網頁版
+
+JavaScript 不得實作任何模擬、調度或統計邏輯；需要新資料就從 `web/bridge.cpp` 提供。
+改動引擎或橋接層後，`web/test/consistency.mjs` 必須逐行一致，不得放寬比較。
+`scripts/check_site.py` 檢查頁面的設計與隱私限制。部署只從 `main`，由 `pages.yml` 執行。
+
 ## Git
 
 在 `dev` 開發；不 force push、不改寫歷史；合併到 `main` 需使用者同意。

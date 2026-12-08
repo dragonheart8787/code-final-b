@@ -67,6 +67,19 @@ AI 審查（claude.ai 上的另一個 Claude 對話，由使用者轉交；不�
 `designated_only` 讀取。Sandbox 選單沒有加入此設定的切換（本次不加新功能），
 請用 `elevate_cli --set` 或存檔。
 
+### 網頁版（GitHub Pages）
+
+指示由 claude.ai 上的 Claude 對話撰寫、使用者轉交。
+
+- emsdk 6.0.13（上一個大版本的最後修訂版）裝在 WSL 家目錄，repo 之外，不改系統設定；
+  下載約 343 MB，安裝後約 1.7 GB。
+- 橋接層沿用 `ui::Session`，只新增 `chooseAlgorithm`、`chooseScenario`、`toggleElevator`
+  三個方法（原按鍵路徑不變），讓 Classic Mode 限制只有一份。
+- 原生與 WASM 第一次比對就逐行一致，沒有為了通過而放寬任何比較。
+- 遇到的問題：設計檢查腳本的正規表示式原本把 `border-radius: 0` 也當成違規；Windows 主控台
+  編碼無法印出 emoji；內建瀏覽器面板在背景時不跑動畫幀，改用 Edge 無頭模式測試執行迴圈。
+- 觸控尺寸檢查的唯一失敗是把隱藏中的按鈕（高度 0）算進去，修正的是檢查條件。
+
 ### 目前狀態
 
 功能、測試、實驗與文件在 `dev` 分支完成；使用者已授權將 `dev` 以 fast-forward 合併到

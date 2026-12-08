@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Elevate 電梯調度模擬</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Elevate</h1>
+  <nav>
+    <a href="index.html" aria-current="page">模擬</a>
+    <a href="compare.html">比較結果</a>
+    <a href="terms.html">條款與隱私</a>
+  </nav>
+</header>
+
+<noscript><p class="notice">本頁需要 JavaScript 與 WebAssembly 才能執行模擬。</p></noscript>
+
+<main>
+  <section id="loading" aria-live="polite">
+    <p>正在載入模擬引擎（WebAssembly）。</p>
+    <div class="skeleton" aria-hidden="true">
+      <div></div><div></div><div></div><div></div><div></div><div></div>
+      <div></div><div></div><div></div><div></div><div></div><div></div>
+    </div>
+  </section>
+
+  <section id="failed" class="notice" role="alert" hidden>
+    <h2>模擬引擎載入失敗</h2>
+    <p id="failure-text"></p>
+    <p>目前沒有任何模擬資料可以顯示。請重新載入，或改用桌面版。</p>
+    <button type="button" id="retry">重新載入</button>
+  </section>
+
+  <div id="app" hidden>
+    <div id="flags" role="status">
+      <span id="flag-mode" class="tag"></span>
+      <span id="flag-run"></span>
+      <span id="flag-manual" class="tag alert" hidden>含人工干預</span>
+      <span id="flag-deviation" class="tag alert" hidden>偏離老師規格</span>
+      <ul id="deviations"></ul>
+    </div>
+
+    <div class="columns">
+      <div class="column">
+        <div class="bar" role="group" aria-label="播放控制">
+          <button type="button" id="pause">暫停</button>
+          <button type="button" id="step">單步</button>
+          <button type="button" id="slower">減速</button>
+          <output id="speed"></output>
+          <button type="button" id="faster">加速</button>
+          <button type="button" id="reset">重設</button>
+        </div>
+        <p id="message" aria-live="polite"></p>
+
+        <h2>大樓</h2>
+        <div class="scroll">
+          <table id="building">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="legend">候梯欄的每個字元是一位乘客的目的樓層。電梯格上方為載客數（A 代表 10），
+          下方為狀態。* 表示車內有人要到該層。</p>
+
+        <h2>電梯</h2>
+        <div class="scroll">
+          <table id="cars"><tbody></tbody></table>
+        </div>
+      </div>
+
+      <div class="column">
+        <h2>數據</h2>
+        <table id="metrics" class="pairs"><tbody></tbody></table>
+
+        <h2>操作</h2>
+        <p>在樓層新增一位乘客</p>
+        <div id="floors" class="grid" role="group" aria-label="新增乘客"></div>
+        <div class="bar">
+          <button type="button" id="remove">移除一人</button>
+          <button type="button" id="recall">電梯回 1F</button>
+        </div>
+        <p>電梯故障與復原（Classic Mode 停用）</p>
+        <div id="failures" class="bar" role="group" aria-label="故障與復原"></div>
+
+        <h2>設定</h2>
+        <form id="setup" autocomplete="off">
+          <label>模式
+            <span class="select"><select id="mode">
+              <option value="0">Classic Mode（老師規格）</option>
+              <option value="1">Advanced Mode</option>
+            </select></span>
+          </label>
+          <label>亂數種子（seed）
+            <input id="seed" type="text" inputmode="numeric" value="1" maxlength="20">
+          </label>
+          <label>調度演算法
+            <span class="select"><select id="algorithm"></select></span>
+          </label>
+          <label>人流情境
+            <span class="select"><select id="scenario"></select></span>
+          </label>
+          <label>Teacher 的 1F 規則
+            <span class="select"><select id="rule"></select></span>
+          </label>
+          <p class="legend">1F 規則只影響 Teacher Baseline，兩種都是對老師規格的解讀，尚未經老師確認。
+            它只能在重新開始時套用。</p>
+          <div class="bar">
+            <button type="submit">套用並重新開始</button>
+            <button type="button" id="switch">切換目前這次的演算法與情境</button>
+          </div>
+          <p class="legend">在執行中切換會記為人工干預。</p>
+        </form>
+
+        <h2>存檔</h2>
+        <div class="bar">
+          <button type="button" id="download">下載存檔</button>
+          <button type="button" id="upload">上傳存檔</button>
+          <input id="file" type="file" accept=".sav,text/plain" hidden>
+        </div>
+        <p class="legend">格式與桌面版相同。檔案只在你的瀏覽器內讀取，不會上傳到任何伺服器。</p>
+
+        <h2>鍵盤</h2>
+        <table class="pairs keys"><tbody>
+          <tr><th>1 到 9、A、B、C</th><td>在 1F 到 CF 新增一人</td></tr>
+          <tr><th>-</th><td>移除一人</td></tr>
+          <tr><th>R</th><td>電梯回 1F</td></tr>
+          <tr><th>空白鍵、N</th><td>暫停或繼續、單步</td></tr>
+          <tr><th>+ 或 ]、[</th><td>加速、減速</td></tr>
+          <tr><th>M、F</th><td>下一個演算法、情境（Advanced）</td></tr>
+          <tr><th>E 再按編號</th><td>故障或復原電梯（Advanced）</td></tr>
+          <tr><th>S、L</th><td>下載、上傳存檔</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p id="build"></p>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 # Build output
 build/
 build-*/
+/site/
 out/
 *.obj
 *.o

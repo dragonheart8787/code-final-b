@@ -1,9 +1,12 @@
 name: CI
 
+# Pushes to main are handled by pages.yml, which calls this workflow first and
+# deploys only when every job here has passed.
 on:
   push:
-    branches: [main, dev]
+    branches: [dev]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -46,3 +49,41 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DELEVATE_SANITIZE=address,undefined
       - name: Build and test
         run: cmake --build build --parallel && ctest --test-dir build --output-on-failure
+
+  web:
+    runs-on: ubuntu-latest
+    env:
+      EMSDK_VERSION: "6.0.13"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned emsdk outside the repository
+        run: |
+          git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+      - name: Build WebAssembly
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          emcmake cmake -S web -B build-wasm
+          cmake --build build-wasm --parallel
+      - name: Build the native reference and the desktop CLI
+        run: |
+          cmake -S web -B build-web-native
+          cmake --build build-web-native --parallel
+          cmake -S . -B build -DELEVATE_BUILD_UI=OFF
+          cmake --build build --parallel --target elevate_cli
+      - name: Native and WebAssembly state hashes must be identical
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          "$EMSDK_NODE" web/test/consistency.mjs --wasm build-wasm             --native build-web-native/elevate_web_replay --cli build/bin/elevate_cli
+          # The comparison itself must be able to fail.
+          "$EMSDK_NODE" web/test/consistency.mjs --wasm build-wasm             --native build-web-native/elevate_web_replay --inject-mismatch
+      - name: Check page constraints and assemble the site
+        run: |
+          python3 scripts/check_site.py
+          python3 scripts/build_site.py --wasm build-wasm --out site
+      - name: Keep the site for deployment
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Elevate 比較結果</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Elevate</h1>
+  <nav>
+    <a href="index.html">模擬</a>
+    <a href="compare.html" aria-current="page">比較結果</a>
+    <a href="terms.html">條款與隱私</a>
+  </nav>
+</header>
+
+<noscript><p class="notice">本頁需要 JavaScript 才能顯示資料。</p></noscript>
+
+<main>
+  <h2>已提交的實驗資料</h2>
+  <p>本頁只讀取 repo 內已提交的結果，<strong>不會在瀏覽器裡執行 benchmark</strong>。</p>
+
+  <section id="loading" aria-live="polite">
+    <p>正在讀取資料。</p>
+    <div class="skeleton" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div></div>
+  </section>
+  <section id="failed" role="alert" hidden>
+    <h3>資料讀取失敗</h3>
+    <p id="failure-text"></p>
+  </section>
+
+  <div id="content" hidden>
+    <p id="provenance"></p>
+    <p class="legend">Teacher 有兩種對 1F 規則的解讀（or_unloading 為預設、designated_only 為嚴格），
+      兩者都尚未經老師確認，所以分開列出，改善幅度也各算一次。指標與種子在實驗前已
+      <a href="https://github.com/dragonheart8787/code-final-b/blob/main/docs/BENCHMARK_PROTOCOL.md">預先登記</a>；
+      完整分析見
+      <a href="https://github.com/dragonheart8787/code-final-b/blob/main/docs/BENCHMARK_REPORT.md">實驗報告</a>。</p>
+
+    <label>指標
+      <span class="select"><select id="metric"></select></span>
+    </label>
+
+    <h2 id="table-title">各情境平均值</h2>
+    <div class="scroll"><table id="means" class="data"></table></div>
+
+    <h2>單一情境圖</h2>
+    <label>情境
+      <span class="select"><select id="scenario"></select></span>
+    </label>
+    <div id="chart"></div>
+    <p class="legend">長條為 30 個種子的平均，橫線為 95% 信賴區間。深色為 Teacher 的兩種變體。</p>
+
+    <h2>相對 Teacher or_unloading 的改善幅度</h2>
+    <div class="scroll"><table id="versus-unloading" class="data"></table></div>
+
+    <h2>相對 Teacher designated_only 的改善幅度</h2>
+    <div class="scroll"><table id="versus-strict" class="data"></table></div>
+    <p class="legend">正值代表比該 Teacher 變體好。~ 表示同種子配對差異的 95% 信賴區間包含 0。
+      基準值為 0 時無法計算百分比，標為「無」。絕對值小於 1% 依登記規則不視為實質差異。</p>
+
+    <h2>負載掃描（normal 情境）</h2>
+    <p id="sweep-note"></p>
+    <div class="scroll"><table id="sweep" class="data"></table></div>
+  </div>
+</main>
+
+<footer><p id="build"></p></footer>
+<script src="compare.js" defer></script>
+</body>
+</html>

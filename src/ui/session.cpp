@@ -49,6 +49,40 @@ bool Session::advancedOnly() {
     return false;
 }
 
+bool Session::chooseAlgorithm(AlgorithmId algorithm) {
+    view_.message.clear();
+    if (!advancedOnly()) return false;
+    if (algorithm == sim_->config().algorithm) return true;
+    sim_->setAlgorithm(algorithm);
+    view_.message = std::string("algorithm: ") + algorithmName(algorithm);
+    return true;
+}
+
+bool Session::chooseScenario(ScenarioId scenario) {
+    view_.message.clear();
+    if (!advancedOnly()) return false;
+    if (scenario == sim_->config().scenario) return true;
+    sim_->setScenario(scenario);
+    view_.message = std::string("scenario: ") + scenarioName(scenario);
+    return true;
+}
+
+bool Session::toggleElevator(int car) {
+    view_.message.clear();
+    choosingElevator_ = false;
+    if (!advancedOnly()) return false;
+    const std::string name = "E" + std::to_string(car + 1);
+    if (sim_->failElevator(car)) {
+        view_.message = name + " is out of service";
+    } else if (sim_->recoverElevator(car)) {
+        view_.message = name + " back in service";
+    } else {
+        view_.message = "no such elevator - cancelled";
+        return false;
+    }
+    return true;
+}
+
 bool Session::handleKey(int key) {
     if (view_.page == Page::Help) {
         view_.page = Page::Building;

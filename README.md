@@ -5,6 +5,14 @@
 
 ![各情境平均候梯時間](experiments/results/charts/mean_wait.svg)
 
+## 網頁版
+
+<https://dragonheart8787.github.io/code-final-b/>（由 `main` 分支部署到 GitHub Pages）
+
+同一套 C++ 引擎以 Emscripten 編成 WebAssembly；JavaScript 只負責畫面與轉送操作。
+含模擬頁、已提交實驗資料的比較頁、使用條款與隱私說明。可用手機與平板操作。
+原生版與 WASM 版的 `stateHash` 在 CI 中逐一比對，不一致就不部署。
+
 ## 功能
 
 - **Classic Mode**：老師的原始規格（Teacher Baseline 調度、Normal 人流）。
@@ -60,6 +68,20 @@ ctest --test-dir build --output-on-failure
 ```
 
 終端機建議至少 80×24；較小時顯示折疊畫面，118 欄以上多顯示趨勢圖與使用量長條。
+
+## 建置網頁版
+
+需要 [emsdk](https://github.com/emscripten-core/emsdk) 6.0.13（裝在 repo 以外）、CMake、Python 3。
+
+```bash
+source <emsdk 目錄>/emsdk_env.sh
+emcmake cmake -S web -B build-wasm
+cmake --build build-wasm --parallel
+cmake -S web -B build-web-native && cmake --build build-web-native --parallel
+"$EMSDK_NODE" web/test/consistency.mjs --wasm build-wasm --native build-web-native/elevate_web_replay
+python3 scripts/build_site.py --wasm build-wasm --out site
+python3 -m http.server --directory site 8000
+```
 
 ## 主要按鍵
 

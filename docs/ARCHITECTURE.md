@@ -89,3 +89,20 @@ CMake 目標：`elevate_core`（無終端依賴）、`elevate_screens`（繪圖�
 
 畫面先寫入 `Canvas`（字元格），curses 端用 `erase()` + `refresh()` 只傳送變動格以避免閃爍。
 按鍵處理在 `ui::Session`，因此版面與按鍵規則都能在沒有終端機的 CI 中測試。
+
+## 網頁版
+
+```
+web/bridge.cpp    C 介面：轉呼叫 ui::Session、引擎、指標、存讀檔，組出 JSON
+web/site/         HTML、CSS、JavaScript（只畫面與轉送操作）
+web/CMakeLists    獨立的建置：emcmake 產生 WASM；原生建置產生重播程式
+web/test/         原生與 WASM 一致性比對
+```
+
+- 編入的原始碼是引擎、策略、指標、存讀檔與 `ui/session.cpp`；**不含** `benchmark.cpp` 與
+  `optimizer.cpp`（使用 `std::thread`；GitHub Pages 無法設定跨來源隔離標頭，不能用 pthreads）。
+- Classic Mode 的限制只有一份實作：網頁與終端機都經過 `ui::Session`。
+- 桌面版的 CMake 專案沒有改動。
+- wasm32 的 `long`、`size_t` 是 32 位元；引擎的亂數、tick、統計皆用固定寬度或 `long long`。
+  CI 以全 64 位元的種子比對。
+
