@@ -111,9 +111,10 @@ if(BUILD_TESTING)
         tests/test_system.cpp
         tests/test_ui.cpp
         tests/test_experiments.cpp
+        tests/test_golden.cpp
     )
     target_link_libraries(elevate_tests PRIVATE elevate_screens elevate_options)
-    foreach(suite basics dispatch system ui experiments)
+    foreach(suite basics dispatch system ui experiments golden)
         add_test(NAME ${suite} COMMAND elevate_tests ${suite})
         set_tests_properties(${suite} PROPERTIES TIMEOUT 900)
     endforeach()
