@@ -56,9 +56,48 @@ add_library(elevate_core STATIC
     src/algorithms/teacher.cpp
     src/algorithms/classic_schedulers.cpp
     src/algorithms/cost_based.cpp
+    src/analytics/benchmark.cpp
+    src/analytics/export.cpp
+    src/optimization/optimizer.cpp
 )
 target_include_directories(elevate_core PUBLIC include)
 target_link_libraries(elevate_core PUBLIC Threads::Threads PRIVATE elevate_options)
+
+# Screens and key handling: no curses dependency, therefore testable anywhere.
+add_library(elevate_screens STATIC
+    src/ui/canvas.cpp
+    src/ui/renderer.cpp
+    src/ui/session.cpp
+)
+target_link_libraries(elevate_screens PUBLIC elevate_core PRIVATE elevate_options)
+
+# Commit recorded in benchmark output (as of the last CMake configure).
+set(ELEVATE_GIT_COMMIT "unknown")
+find_package(Git QUIET)
+if(GIT_FOUND)
+    execute_process(COMMAND ${GIT_EXECUTABLE} describe --always --dirty --exclude=*
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+        OUTPUT_VARIABLE _commit OUTPUT_STRIP_TRAILING_WHITESPACE
+        RESULT_VARIABLE _git_result ERROR_QUIET)
+    if(_git_result EQUAL 0)
+        set(ELEVATE_GIT_COMMIT "${_commit}")
+    endif()
+endif()
+
+add_executable(elevate_cli src/cli_main.cpp)
+target_compile_definitions(elevate_cli PRIVATE ELEVATE_GIT_COMMIT="${ELEVATE_GIT_COMMIT}")
+target_link_libraries(elevate_cli PRIVATE elevate_screens elevate_options)
+
+if(ELEVATE_BUILD_UI)
+    include(cmake/Curses.cmake)
+endif()
+if(TARGET elevate_curses)
+    add_executable(elevate src/main.cpp src/ui/curses_app.cpp)
+    target_link_libraries(elevate PRIVATE elevate_screens elevate_curses elevate_options)
+    message(STATUS "Elevate: building the curses interface")
+else()
+    message(STATUS "Elevate: no curses library - headless tools and tests only")
+endif()
 
 include(CTest)
 if(BUILD_TESTING)
@@ -67,9 +106,10 @@ if(BUILD_TESTING)
         tests/test_basics.cpp
         tests/test_dispatch.cpp
         tests/test_system.cpp
+        tests/test_ui.cpp
     )
-    target_link_libraries(elevate_tests PRIVATE elevate_core elevate_options)
-    foreach(suite basics dispatch system)
+    target_link_libraries(elevate_tests PRIVATE elevate_screens elevate_options)
+    foreach(suite basics dispatch system ui)
         add_test(NAME ${suite} COMMAND elevate_tests ${suite})
         set_tests_properties(${suite} PROPERTIES TIMEOUT 900)
     endforeach()

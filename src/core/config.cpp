@@ -228,7 +228,8 @@ std::vector<std::string> teacherDeviations(const SimulationConfig& c) {
     std::vector<std::string> out;
     if (c.algorithm != AlgorithmId::Teacher)
         out.push_back(std::string("algorithm: ") + algorithmName(c.algorithm));
-    if (c.scenario != ScenarioId::Normal)
+    // "Custom" by itself changes nothing: its values are compared key by key below.
+    if (c.scenario != ScenarioId::Normal && c.scenario != ScenarioId::Custom)
         out.push_back(std::string("scenario: ") + scenarioName(c.scenario));
     SimulationConfig reference = classicConfig(c.seed);
     reference.algorithm = c.algorithm;

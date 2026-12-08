@@ -339,4 +339,7 @@ TEST(basics, sandbox_deviations_are_listed) {
     c.traffic.destinationWeight[3] = 9;
     c.weights.eta = 3.0;  // weights are not a deviation from building rules
     CHECK_EQ(teacherDeviations(c).size(), static_cast<std::size_t>(3));
+    SimulationConfig custom = classicConfig(1);
+    custom.scenario = ScenarioId::Custom;  // same values as the assignment
+    CHECK(teacherDeviations(custom).empty());
 }
