@@ -9,6 +9,7 @@
 #include <ostream>
 #include <stdexcept>
 #include <thread>
+#include <tuple>
 
 namespace elevate {
 
@@ -49,17 +50,24 @@ const Compared kCompared[] = {
     {"p95_wait", true},           {"max_wait", true},
     {"completed_trips", false},   {"total_usage", true},
     {"travel_distance", true},    {"usage_imbalance", true},
+    {"rejected", true},
 };
 
-using GroupKey = std::pair<int, int>;  // scenario, algorithm
+// scenario, algorithm, Teacher variant (0 for every other algorithm)
+using GroupKey = std::tuple<int, int, int>;
+
+GroupKey keyOf(const RunResult& r) {
+    return {static_cast<int>(r.scenario), static_cast<int>(r.algorithm),
+            r.algorithm == AlgorithmId::Teacher ? static_cast<int>(r.lobbyRule) : 0};
+}
 
 std::map<GroupKey, std::vector<const RunResult*>> group(const std::vector<RunResult>& results) {
     std::map<GroupKey, std::vector<const RunResult*>> groups;
-    for (const RunResult& r : results) {
-        groups[{static_cast<int>(r.scenario), static_cast<int>(r.algorithm)}].push_back(&r);
-    }
+    for (const RunResult& r : results) groups[keyOf(r)].push_back(&r);
     return groups;
 }
+
+std::string labelOf(const RunResult& r) { return variantKey(r.algorithm, r.lobbyRule); }
 
 std::string jsonEscape(const std::string& s) {
     std::string out;
@@ -71,6 +79,12 @@ std::string jsonEscape(const std::string& s) {
 }
 
 }  // namespace
+
+std::string variantKey(AlgorithmId algorithm, LobbyBoardingRule rule) {
+    if (algorithm != AlgorithmId::Teacher) return algorithmKey(algorithm);
+    return rule == LobbyBoardingRule::DesignatedOnly ? "teacher_designated_only"
+                                                     : "teacher_or_unloading";
+}
 
 SimulationConfig benchmarkConfig(const BenchmarkSpec& spec, ScenarioId scenario,
                                  AlgorithmId algorithm, std::uint64_t seed) {
@@ -93,6 +107,7 @@ RunResult runOne(const SimulationConfig& config, Tick ticks, Tick drainLimit) {
     RunResult result;
     result.scenario = config.scenario;
     result.algorithm = config.algorithm;
+    result.lobbyRule = config.lobbyBoardingRule;
     result.seed = config.seed;
     if (drainLimit > 0) {
         sim.stopArrivals();
@@ -108,11 +123,21 @@ RunResult runOne(const SimulationConfig& config, Tick ticks, Tick drainLimit) {
 
 std::vector<RunResult> runBenchmark(const BenchmarkSpec& spec,
                                     const std::function<void(int, int)>& progress) {
+    bool ruleFixed = !spec.bothTeacherRules;
+    for (const auto& entry : spec.overrides) ruleFixed |= entry.first == "lobbyBoardingRule";
+
     std::vector<SimulationConfig> jobs;
     for (ScenarioId scenario : spec.scenarios) {
         for (AlgorithmId algorithm : spec.algorithms) {
-            for (int run = 0; run < spec.runs; ++run) {
-                jobs.push_back(benchmarkConfig(spec, scenario, algorithm, spec.firstSeed + run));
+            const int variants = algorithm == AlgorithmId::Teacher && !ruleFixed ? 2 : 1;
+            for (int variant = 0; variant < variants; ++variant) {
+                for (int run = 0; run < spec.runs; ++run) {
+                    jobs.push_back(
+                        benchmarkConfig(spec, scenario, algorithm, spec.firstSeed + run));
+                    if (variants == 2) {
+                        jobs.back().lobbyBoardingRule = static_cast<LobbyBoardingRule>(variant);
+                    }
+                }
             }
         }
     }
@@ -172,41 +197,54 @@ Summary summarize(std::vector<double> values) {
 
 std::vector<Comparison> compareWithBaseline(const std::vector<RunResult>& results) {
     const auto groups = group(results);
+    const int teacher = static_cast<int>(AlgorithmId::Teacher);
     std::vector<Comparison> out;
     for (const auto& entry : groups) {
-        const int scenario = entry.first.first;
-        const int algorithm = entry.first.second;
-        if (algorithm == static_cast<int>(AlgorithmId::Teacher)) continue;
-        const auto baseline = groups.find({scenario, static_cast<int>(AlgorithmId::Teacher)});
-        if (baseline == groups.end()) continue;
-        std::map<std::uint64_t, const RunResult*> bySeed;
-        for (const RunResult* r : baseline->second) bySeed[r->seed] = r;
+        const int scenario = std::get<0>(entry.first);
+        const int algorithm = std::get<1>(entry.first);
+        const int variant = std::get<2>(entry.first);
+        for (int rule = 0; rule < 2; ++rule) {
+            // The Teacher rows: only "default variant against designated_only".
+            if (algorithm == teacher &&
+                (variant != static_cast<int>(LobbyBoardingRule::DesignatedOrUnloading) ||
+                 rule != static_cast<int>(LobbyBoardingRule::DesignatedOnly))) {
+                continue;
+            }
+            const auto baseline = groups.find({scenario, teacher, rule});
+            if (baseline == groups.end()) continue;
+            std::map<std::uint64_t, const RunResult*> bySeed;
+            for (const RunResult* r : baseline->second) bySeed[r->seed] = r;
 
-        for (const Compared& metric : kCompared) {
-            Comparison c{static_cast<ScenarioId>(scenario), static_cast<AlgorithmId>(algorithm),
-                         metric.name, metric.lowerIsBetter, 0, 0, 0, {}, 0};
-            std::vector<double> differences;
-            double baseSum = 0;
-            double sum = 0;
-            for (const RunResult* r : entry.second) {
-                const auto pair = bySeed.find(r->seed);
-                if (pair == bySeed.end()) continue;
-                const double mine = metricByName(r->metrics, metric.name);
-                const double theirs = metricByName(pair->second->metrics, metric.name);
-                differences.push_back(mine - theirs);
-                baseSum += theirs;
-                sum += mine;
-                c.wins += (metric.lowerIsBetter ? mine < theirs : mine > theirs) ? 1 : 0;
+            for (const Compared& metric : kCompared) {
+                Comparison c;
+                c.scenario = static_cast<ScenarioId>(scenario);
+                c.variant = labelOf(*entry.second.front());
+                c.baseline = labelOf(*baseline->second.front());
+                c.metric = metric.name;
+                c.lowerIsBetter = metric.lowerIsBetter;
+                std::vector<double> differences;
+                double baseSum = 0;
+                double sum = 0;
+                for (const RunResult* r : entry.second) {
+                    const auto pair = bySeed.find(r->seed);
+                    if (pair == bySeed.end()) continue;
+                    const double mine = metricByName(r->metrics, metric.name);
+                    const double theirs = metricByName(pair->second->metrics, metric.name);
+                    differences.push_back(mine - theirs);
+                    baseSum += theirs;
+                    sum += mine;
+                    c.wins += (metric.lowerIsBetter ? mine < theirs : mine > theirs) ? 1 : 0;
+                }
+                if (differences.empty()) continue;
+                c.baselineMean = baseSum / differences.size();
+                c.mean = sum / differences.size();
+                if (c.baselineMean != 0) {
+                    const double change = (c.mean - c.baselineMean) / c.baselineMean * 100.0;
+                    c.improvementPercent = metric.lowerIsBetter ? -change : change;
+                }
+                c.pairedDifference = summarize(differences);
+                out.push_back(c);
             }
-            if (differences.empty()) continue;
-            c.baselineMean = baseSum / differences.size();
-            c.mean = sum / differences.size();
-            if (c.baselineMean != 0) {
-                const double change = (c.mean - c.baselineMean) / c.baselineMean * 100.0;
-                c.improvementPercent = metric.lowerIsBetter ? -change : change;
-            }
-            c.pairedDifference = summarize(differences);
-            out.push_back(c);
         }
     }
     return out;
@@ -220,7 +258,7 @@ void writeRunsCsv(std::ostream& out, const BenchmarkSpec& spec,
     out << '\n';
     out.precision(10);
     for (const RunResult& r : results) {
-        out << spec.commit << ',' << scenarioKey(r.scenario) << ',' << algorithmKey(r.algorithm)
+        out << spec.commit << ',' << scenarioKey(r.scenario) << ',' << labelOf(r)
             << ',' << r.seed << ',' << r.drainTicks << ',' << (r.drained ? 1 : 0);
         for (const auto& v : metricValues(r.metrics)) out << ',' << v.second;
         out << '\n';
@@ -236,8 +274,8 @@ void writeSummaryCsv(std::ostream& out, const std::vector<RunResult>& results) {
             std::vector<double> values;
             for (const RunResult* r : entry.second) values.push_back(metricValues(r->metrics)[m].second);
             const Summary s = summarize(values);
-            out << scenarioKey(static_cast<ScenarioId>(entry.first.first)) << ','
-                << algorithmKey(static_cast<AlgorithmId>(entry.first.second)) << ','
+            out << scenarioKey(entry.second.front()->scenario) << ','
+                << labelOf(*entry.second.front()) << ','
                 << names[m].first << ',' << s.n << ',' << s.mean << ',' << s.sd << ',' << s.min
                 << ',' << s.p25 << ',' << s.median << ',' << s.p75 << ',' << s.max << ','
                 << s.ciLow << ',' << s.ciHigh << '\n';
@@ -246,11 +284,13 @@ void writeSummaryCsv(std::ostream& out, const std::vector<RunResult>& results) {
 }
 
 void writeComparisonCsv(std::ostream& out, const std::vector<Comparison>& comparisons) {
-    out << "scenario,algorithm,metric,lower_is_better,baseline_mean,mean,improvement_percent,"
+    out << "scenario,algorithm,baseline,metric,lower_is_better,baseline_mean,mean,"
+           "improvement_percent,"
            "paired_diff_mean,paired_diff_ci95_low,paired_diff_ci95_high,wins,n\n";
     out.precision(8);
     for (const Comparison& c : comparisons) {
-        out << scenarioKey(c.scenario) << ',' << algorithmKey(c.algorithm) << ',' << c.metric
+        out << scenarioKey(c.scenario) << ',' << c.variant << ',' << c.baseline << ','
+            << c.metric
             << ',' << (c.lowerIsBetter ? 1 : 0) << ',' << c.baselineMean << ',' << c.mean << ','
             << c.improvementPercent << ',' << c.pairedDifference.mean << ','
             << c.pairedDifference.ciLow << ',' << c.pairedDifference.ciHigh << ',' << c.wins << ','
@@ -274,9 +314,9 @@ void writeBenchmarkJson(std::ostream& out, const BenchmarkSpec& spec,
     const auto names = metricValues(Metrics{});
     std::size_t index = 0;
     for (const auto& entry : groups) {
-        out << "    {\"scenario\": \"" << scenarioKey(static_cast<ScenarioId>(entry.first.first))
-            << "\", \"algorithm\": \""
-            << algorithmKey(static_cast<AlgorithmId>(entry.first.second)) << "\", \"metrics\": {";
+        out << "    {\"scenario\": \"" << scenarioKey(entry.second.front()->scenario)
+            << "\", \"algorithm\": \"" << labelOf(*entry.second.front())
+            << "\", \"metrics\": {";
         for (std::size_t m = 0; m < names.size(); ++m) {
             std::vector<double> values;
             for (const RunResult* r : entry.second) values.push_back(metricValues(r->metrics)[m].second);

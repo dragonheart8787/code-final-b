@@ -45,7 +45,7 @@ int nearestTarget(int floor, FloorMask targets) {
 
 }  // namespace
 
-bool IDispatchStrategy::allowsBoarding(const Simulation&, int, int) const { return true; }
+bool IDispatchStrategy::allowsBoarding(const Simulation&, int, int, bool) const { return true; }
 bool IDispatchStrategy::stopsOpportunistically(const Simulation&, int, int) const { return true; }
 int IDispatchStrategy::parkingFloor(const Simulation&, int) const { return -1; }
 

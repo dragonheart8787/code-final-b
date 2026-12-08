@@ -350,13 +350,13 @@ void benchmarkMenu(Terminal& term, const Settings& settings) {
             std::string(scenarioName(spec.scenarios[0])) + ", " + std::to_string(runs) +
                 " seeds x " + std::to_string(ticks) + " ticks (means)",
             "",
-            "algorithm         avgWait  avgWait*   P95    Max  trips   usage  CV",
+            "algorithm          avgWait avgWait*   P95    Max  trips   usage  CV",
         };
-        for (int a = 0; a < kAlgorithmCount; ++a) {
+        // Results come in blocks of `runs` seeds, one block per algorithm variant.
+        for (std::size_t first = 0; first + runs <= results.size(); first += runs) {
             double sums[7] = {};
-            for (const RunResult& r : results) {
-                if (static_cast<int>(r.algorithm) != a) continue;
-                const Metrics& m = r.metrics;
+            for (int run = 0; run < runs; ++run) {
+                const Metrics& m = results[first + run].metrics;
                 const double values[7] = {m.meanWait,
                                           m.meanWaitWithPending,
                                           m.p95Wait,
@@ -366,9 +366,15 @@ void benchmarkMenu(Terminal& term, const Settings& settings) {
                                           m.usageImbalance};
                 for (int i = 0; i < 7; ++i) sums[i] += values[i] / runs;
             }
+            const RunResult& block = results[first];
+            const char* name = algorithmName(block.algorithm);
+            if (block.algorithm == AlgorithmId::Teacher) {
+                name = block.lobbyRule == LobbyBoardingRule::DesignatedOnly ? "Teacher desig_only"
+                                                                            : "Teacher or_unload";
+            }
             char row[160];
-            std::snprintf(row, sizeof row, "%-17s %7.1f %9.1f %6.0f %6.0f %6.0f %7.0f %.3f",
-                          algorithmName(static_cast<AlgorithmId>(a)), sums[0], sums[1], sums[2],
+            std::snprintf(row, sizeof row, "%-18s %7.1f %8.1f %6.0f %6.0f %6.0f %7.0f %.3f",
+                          name, sums[0], sums[1], sums[2],
                           sums[3], sums[4], sums[5], sums[6]);
             lines.push_back(row);
         }

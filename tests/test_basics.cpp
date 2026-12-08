@@ -41,6 +41,7 @@ TEST(basics, classic_configuration_matches_assignment) {
     CHECK_EQ(c.traffic.stayMin, 20);
     CHECK_EQ(c.traffic.stayMax, 100);
     CHECK_EQ(c.traffic.returnPercent, 80);
+    CHECK(c.lobbyBoardingRule == LobbyBoardingRule::DesignatedOrUnloading);
     CHECK(teacherDeviations(c).empty());
     Simulation sim(c);
     CHECK_EQ(sim.elevators().size(), static_cast<std::size_t>(3));
@@ -322,6 +323,16 @@ TEST(basics, invalid_configurations_are_rejected) {
     CHECK(!setConfigValue(c, "capacity", ""));
     CHECK(!setConfigValue(c, "seed", "-5"));
     CHECK(!setConfigValue(c, "nothing", "1"));
+    CHECK(!setConfigValue(c, "lobbyBoardingRule", "everybody"));
+    CHECK(!setConfigValue(c, "lobbyBoardingRule", "1"));
+    CHECK(setConfigValue(c, "lobbyBoardingRule", "designated_only"));
+    CHECK(c.lobbyBoardingRule == LobbyBoardingRule::DesignatedOnly);
+    CHECK_EQ(getConfigValue(c, "lobbyBoardingRule"), std::string("designated_only"));
+    CHECK(validateConfig(c).empty());
+    CHECK_EQ(teacherDeviations(c).size(), static_cast<std::size_t>(1));
+    c.lobbyBoardingRule = static_cast<LobbyBoardingRule>(7);
+    CHECK(!validateConfig(c).empty());
+    c.lobbyBoardingRule = LobbyBoardingRule::DesignatedOrUnloading;
     c.building.elevators = 0;
     bool threw = false;
     try {

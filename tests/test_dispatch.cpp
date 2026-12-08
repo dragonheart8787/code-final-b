@@ -301,3 +301,28 @@ TEST(dispatch, no_car_stands_still_with_work_and_no_call_is_forgotten) {
         }
     }
 }
+
+TEST(dispatch, unloading_car_takes_lobby_queue_in_order_up_to_capacity) {
+    for (LobbyBoardingRule rule :
+         {LobbyBoardingRule::DesignatedOrUnloading, LobbyBoardingRule::DesignatedOnly}) {
+        SimulationConfig c = quiet();
+        c.building.capacity = 3;
+        c.lobbyBoardingRule = rule;
+        Simulation sim(c);
+        sim.placeElevator(0, 2);
+        sim.placeElevator(1, 11);
+        sim.setElevatorUsage(0, 100);
+        sim.setElevatorUsage(2, 50);
+        sim.placeElevator(2, 6);
+        sim.injectPassenger(2, kLobby);  // gets off at 1F from E1
+        std::vector<int> queued;
+        for (int i = 0; i < 5; ++i) queued.push_back(sim.injectPassenger(kLobby, 4));
+        sim.run(7);  // E1 reaches 1F; E2 (designated) is still on its way
+        const bool takes = rule == LobbyBoardingRule::DesignatedOrUnloading;
+        CHECK_EQ(sim.elevator(0).load(), takes ? 3 : 0);
+        for (int i = 0; i < 5; ++i) {
+            CHECK((sim.passenger(queued[i]).state == PassengerState::Boarding) == (takes && i < 3));
+        }
+        CHECK_EQ(sim.hallAssignee(kLobby), 1);  // the designation itself is unchanged
+    }
+}

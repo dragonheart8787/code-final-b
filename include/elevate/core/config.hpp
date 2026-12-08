@@ -34,6 +34,17 @@ const char* scenarioKey(ScenarioId id);
 const char* scenarioName(ScenarioId id);
 bool parseScenario(const std::string& key, ScenarioId& out);
 
+// How the Teacher strategy treats 1F (other strategies ignore it).
+enum class LobbyBoardingRule {
+    // Only the designated car takes people, except that a car which unloads
+    // somebody at 1F may also take people at the moment its doors open.
+    DesignatedOrUnloading,
+    // Only the designated car ever takes people at 1F.
+    DesignatedOnly
+};
+const char* lobbyRuleKey(LobbyBoardingRule rule);  // "designated_or_unloading", ...
+bool parseLobbyRule(const std::string& key, LobbyBoardingRule& out);
+
 struct BuildingConfig {
     int elevators = 3;
     int capacity = 10;
@@ -79,6 +90,7 @@ struct SimulationConfig {
     std::uint64_t seed = 1;
     ScenarioId scenario = ScenarioId::Normal;
     AlgorithmId algorithm = AlgorithmId::Teacher;
+    LobbyBoardingRule lobbyBoardingRule = LobbyBoardingRule::DesignatedOrUnloading;
     BuildingConfig building;
     TrafficConfig traffic;
     CostWeights weights;

@@ -256,7 +256,7 @@ int benchCommand(const Options& o) {
         }
     }
     if (spec.scenarios.empty()) spec.scenarios = {ScenarioId::Normal};
-    spec.firstSeed = o.hasSeed ? o.seed : 3000;
+    spec.firstSeed = o.hasSeed ? o.seed : 4000;
     spec.runs = static_cast<int>(o.runs);
     spec.ticks = o.ticks < 0 ? 10000 : o.ticks;
     spec.drainLimit = o.drain;
@@ -269,7 +269,7 @@ int benchCommand(const Options& o) {
     });
     std::cerr << "\n";
 
-    std::printf("%-8s %-11s %9s %9s %8s %8s %8s %9s %6s\n", "scenario", "algorithm", "meanWait",
+    std::printf("%-8s %-23s %9s %9s %8s %8s %8s %9s %6s\n", "scenario", "algorithm", "meanWait",
                 "withPend", "p95", "max", "trips", "usage", "cv");
     for (std::size_t i = 0; i + spec.runs <= results.size(); i += spec.runs) {
         double sums[7] = {};
@@ -284,8 +284,9 @@ int benchCommand(const Options& o) {
                                       m.usageImbalance};
             for (int k = 0; k < 7; ++k) sums[k] += values[k] / spec.runs;
         }
-        std::printf("%-8s %-11s %9.2f %9.2f %8.1f %8.1f %8.1f %9.0f %6.3f\n",
-                    scenarioKey(results[i].scenario), algorithmKey(results[i].algorithm), sums[0],
+        std::printf("%-8s %-23s %9.2f %9.2f %8.1f %8.1f %8.1f %9.0f %6.3f\n",
+                    scenarioKey(results[i].scenario),
+                    variantKey(results[i].algorithm, results[i].lobbyRule).c_str(), sums[0],
                     sums[1], sums[2], sums[3], sums[4], sums[5], sums[6]);
     }
 

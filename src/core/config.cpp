@@ -1,6 +1,7 @@
 #include "elevate/core/config.hpp"
 
 #include <cstdlib>
+#include <ostream>
 #include <sstream>
 
 namespace elevate {
@@ -18,10 +19,15 @@ const char* const kScenarioNames[kScenarioCount] = {
     "Normal Traffic", "Morning Rush", "Evening Rush",     "Lunch Traffic", "Event Traffic",
     "Low Traffic",    "Overload",     "Elevator Failure", "Custom"};
 
+std::ostream& operator<<(std::ostream& os, LobbyBoardingRule rule) {
+    return os << lobbyRuleKey(rule);
+}
+
 // Single list of every configurable field; Visitor receives (name, reference).
 template <class Config, class Visitor>
 void visitFields(Config& c, Visitor&& v) {
     v("seed", c.seed);
+    v("lobbyBoardingRule", c.lobbyBoardingRule);
     v("elevators", c.building.elevators);
     v("capacity", c.building.capacity);
     v("ticksPerFloor", c.building.ticksPerFloor);
@@ -74,6 +80,10 @@ bool parseInto(const std::string& text, std::uint64_t& out) {
     return true;
 }
 
+bool parseInto(const std::string& text, LobbyBoardingRule& out) {
+    return parseLobbyRule(text, out);
+}
+
 bool parseInto(const std::string& text, double& out) {
     char* end = nullptr;
     const double v = std::strtod(text.c_str(), &end);
@@ -88,6 +98,25 @@ const char* algorithmKey(AlgorithmId id) { return kAlgorithmKeys[static_cast<int
 const char* algorithmName(AlgorithmId id) { return kAlgorithmNames[static_cast<int>(id)]; }
 const char* scenarioKey(ScenarioId id) { return kScenarioKeys[static_cast<int>(id)]; }
 const char* scenarioName(ScenarioId id) { return kScenarioNames[static_cast<int>(id)]; }
+
+const char* lobbyRuleKey(LobbyBoardingRule rule) {
+    switch (rule) {
+        case LobbyBoardingRule::DesignatedOrUnloading: return "designated_or_unloading";
+        case LobbyBoardingRule::DesignatedOnly: return "designated_only";
+    }
+    return "invalid";
+}
+
+bool parseLobbyRule(const std::string& key, LobbyBoardingRule& out) {
+    for (LobbyBoardingRule rule :
+         {LobbyBoardingRule::DesignatedOrUnloading, LobbyBoardingRule::DesignatedOnly}) {
+        if (key == lobbyRuleKey(rule)) {
+            out = rule;
+            return true;
+        }
+    }
+    return false;
+}
 
 bool parseAlgorithm(const std::string& key, AlgorithmId& out) {
     for (int i = 0; i < kAlgorithmCount; ++i) {
@@ -187,6 +216,9 @@ SimulationConfig scenarioConfig(ScenarioId scenario, AlgorithmId algorithm, std:
 std::string validateConfig(const SimulationConfig& c) {
     const BuildingConfig& b = c.building;
     const TrafficConfig& t = c.traffic;
+    if (c.lobbyBoardingRule != LobbyBoardingRule::DesignatedOrUnloading &&
+        c.lobbyBoardingRule != LobbyBoardingRule::DesignatedOnly)
+        return "unknown lobbyBoardingRule";
     if (b.elevators < 1 || b.elevators > kMaxElevators) return "elevators must be 1..8";
     if (b.capacity < 1 || b.capacity > 40) return "capacity must be 1..40";
     if (b.ticksPerFloor < 1 || b.ticksPerFloor > 20) return "ticksPerFloor must be 1..20";

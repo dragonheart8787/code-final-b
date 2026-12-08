@@ -24,7 +24,8 @@ public:
     virtual void assign(const Simulation& sim, Assignments& hall) = 0;
 
     // May people waiting on `floor` enter car `car` when it stands there?
-    virtual bool allowsBoarding(const Simulation& sim, int car, int floor) const;
+    // `unloading`: the doors are opening right now because somebody leaves here.
+    virtual bool allowsBoarding(const Simulation& sim, int car, int floor, bool unloading) const;
 
     // Does a car stop for waiting people on a floor that is not assigned to it?
     virtual bool stopsOpportunistically(const Simulation& sim, int car, int floor) const;

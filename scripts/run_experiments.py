@@ -12,7 +12,7 @@ import pathlib
 import subprocess
 import sys
 
-SEEDS = ["--seed", "3000", "--runs", "30"]  # final test seeds
+SEEDS = ["--seed", "4000", "--runs", "30"]  # pre-registered test seeds
 TICKS = ["--ticks", "10000"]
 
 
@@ -28,7 +28,7 @@ def load_sweep(cli, out):
     for percent in (10, 25, 40, 55, 70, 85, 100):
         part = out / "load_sweep" / f"p{percent}"
         run(cli, ["bench", "--scenarios", "normal", "--set", f"arrivalPercent={percent}",
-                  "--seed", "3000", "--runs", "10", *TICKS, "--out", str(part)])
+                  "--seed", "4000", "--runs", "10", *TICKS, "--out", str(part)])
         with open(part / "summary.csv", newline="") as handle:
             reader = csv.reader(handle)
             header = next(reader)

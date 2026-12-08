@@ -324,7 +324,7 @@ void Simulation::transferPassengers() {
         const IDispatchStrategy& strategy = controller_.strategy();
         const bool stopsHere = open || alighted > 0 || hallAssignee(floor) == e.id ||
                                strategy.stopsOpportunistically(*this, e.id, floor);
-        if (!queue.empty() && stopsHere && strategy.allowsBoarding(*this, e.id, floor)) {
+        if (!queue.empty() && stopsHere && strategy.allowsBoarding(*this, e.id, floor, alighted > 0)) {
             while (!queue.empty() && e.hasSpace()) {
                 const int slot = queue.front();
                 queue.pop_front();

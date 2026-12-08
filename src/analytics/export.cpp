@@ -12,6 +12,7 @@ void writeMetricsCsv(std::ostream& out, const Simulation& sim) {
     out << "algorithm," << algorithmKey(sim.config().algorithm) << '\n';
     out << "scenario," << scenarioKey(sim.config().scenario) << '\n';
     out << "seed," << sim.config().seed << '\n';
+    out << "lobby_boarding_rule," << lobbyRuleKey(sim.config().lobbyBoardingRule) << '\n';
     out << "manual_intervention," << (m.intervened ? 1 : 0) << '\n';
     for (const auto& v : metricValues(m)) out << v.first << ',' << v.second << '\n';
     for (std::size_t i = 0; i < m.usagePerCar.size(); ++i) {
@@ -25,6 +26,8 @@ void writeMetricsJson(std::ostream& out, const Simulation& sim) {
     out << "{\n  \"algorithm\": \"" << algorithmKey(sim.config().algorithm) << "\",\n";
     out << "  \"scenario\": \"" << scenarioKey(sim.config().scenario) << "\",\n";
     out << "  \"seed\": " << sim.config().seed << ",\n";
+    out << "  \"lobby_boarding_rule\": \"" << lobbyRuleKey(sim.config().lobbyBoardingRule)
+        << "\",\n";
     out << "  \"manual_intervention\": " << (m.intervened ? "true" : "false") << ",\n";
     out << "  \"metrics\": {";
     const auto values = metricValues(m);

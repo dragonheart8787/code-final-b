@@ -65,14 +65,25 @@ TEST(system, same_seed_same_result_different_seed_differs) {
 }
 
 TEST(system, classic_run_regression) {
-    // Golden values: a change here means the Classic Mode behaviour changed.
+    // Regression values (recorded from the program): a change here means the
+    // Classic Mode behaviour changed. See docs/DEVELOPMENT_LOG.md.
     Simulation sim(classicConfig(2026));
     sim.run(2000);
     const Statistics& s = sim.stats();
     CHECK_EQ(s.offered, 2031);
-    CHECK_EQ(s.completedTrips, 1137);
-    CHECK_EQ(s.exited, 493);
-    CHECK_EQ(s.waits.sum(), 191754);
+    CHECK_EQ(s.completedTrips, 1505);
+    CHECK_EQ(s.exited, 653);
+    CHECK_EQ(s.waits.sum(), 171188);
+
+    // The previous lobby rule must still reproduce the previous values exactly.
+    SimulationConfig strict = classicConfig(2026);
+    strict.lobbyBoardingRule = LobbyBoardingRule::DesignatedOnly;
+    Simulation old(strict);
+    old.run(2000);
+    CHECK_EQ(old.stats().offered, 2031);
+    CHECK_EQ(old.stats().completedTrips, 1137);
+    CHECK_EQ(old.stats().exited, 493);
+    CHECK_EQ(old.stats().waits.sum(), 191754);
     CHECK_EQ(s.offered, s.spawned + s.rejected);
     CHECK_EQ(s.spawned, s.exited + sim.activeCount());
 }
@@ -330,5 +341,70 @@ TEST(system, random_configurations_stay_consistent_and_never_deadlock) {
         sim.setScenario(ScenarioId::Low);
         for (int t = 0; t < 40000 && sim.activeCount() > 0; ++t) sim.step();
         CHECK_EQ(sim.activeCount(), 0);
+    }
+}
+
+TEST(system, lobby_rule_changes_the_state_hash_of_teacher_runs_only) {
+    for (int a = 0; a < kAlgorithmCount; ++a) {
+        for (ScenarioId scenario : {ScenarioId::Normal, ScenarioId::Lunch, ScenarioId::Failure}) {
+            SimulationConfig c = scenarioConfig(scenario, static_cast<AlgorithmId>(a), 19);
+            Simulation first(c);
+            c.lobbyBoardingRule = LobbyBoardingRule::DesignatedOnly;
+            Simulation second(c);
+            first.run(2000);
+            second.run(2000);
+            if (c.algorithm == AlgorithmId::Teacher) {
+                CHECK(first.stateHash() != second.stateHash());
+            } else {
+                CHECK_EQ(first.stateHash(), second.stateHash());
+            }
+        }
+    }
+}
+
+TEST(system, lobby_rule_is_saved_loaded_and_verified) {
+    for (LobbyBoardingRule rule :
+         {LobbyBoardingRule::DesignatedOrUnloading, LobbyBoardingRule::DesignatedOnly}) {
+        SimulationConfig c = classicConfig(23);
+        c.lobbyBoardingRule = rule;
+        Simulation original(c);
+        original.run(900);
+        std::stringstream file;
+        std::string error;
+        CHECK(saveSimulation(original, file, error));
+        const std::string text = file.str();
+        const std::string line = std::string("set lobbyBoardingRule ") + lobbyRuleKey(rule) + "\n";
+        CHECK(text.find(line) != std::string::npos);
+
+        std::istringstream in(text);
+        auto loaded = loadSimulation(in, error);
+        CHECK(loaded != nullptr);
+        CHECK(loaded->config().lobbyBoardingRule == rule);
+        CHECK_EQ(loaded->stateHash(), original.stateHash());
+        original.run(500);
+        loaded->run(500);
+        CHECK_EQ(loaded->stateHash(), original.stateHash());
+
+        // The other rule produces another state: the stored hash exposes it.
+        std::string swapped = text;
+        const LobbyBoardingRule other = rule == LobbyBoardingRule::DesignatedOnly
+                                            ? LobbyBoardingRule::DesignatedOrUnloading
+                                            : LobbyBoardingRule::DesignatedOnly;
+        swapped.replace(swapped.find(line), line.size(),
+                        std::string("set lobbyBoardingRule ") + lobbyRuleKey(other) + "\n");
+        std::istringstream tampered(swapped);
+        CHECK(loadSimulation(tampered, error) == nullptr);
+
+        std::string unknown = text;
+        unknown.replace(unknown.find(line), line.size(), "set lobbyBoardingRule everybody\n");
+        std::istringstream bad(unknown);
+        CHECK(loadSimulation(bad, error) == nullptr);
+
+        // A file from before the setting existed has no such line.
+        std::string legacy = text;
+        legacy.erase(legacy.find(line), line.size());
+        std::istringstream old(legacy);
+        auto fromLegacy = loadSimulation(old, error);
+        CHECK((fromLegacy != nullptr) == (rule == LobbyBoardingRule::DesignatedOnly));
     }
 }

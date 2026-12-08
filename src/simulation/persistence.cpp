@@ -63,6 +63,9 @@ std::unique_ptr<Simulation> loadSimulation(std::istream& in, std::string& error)
     }
 
     SimulationConfig config;
+    // Files written before lobbyBoardingRule existed have no such line; they were
+    // produced with this behaviour. Newer files always state the rule.
+    config.lobbyBoardingRule = LobbyBoardingRule::DesignatedOnly;
     std::vector<Intervention> actions;
     Tick tick = -1;
     std::uint64_t hash = 0;

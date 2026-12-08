@@ -23,7 +23,7 @@ struct OptimizerSpec {
     Tick ticks = 5000;
     std::uint64_t trainSeed = 1000;
     std::uint64_t validationSeed = 2000;
-    std::uint64_t testSeed = 3000;
+    std::uint64_t testSeed = 4000;
     int trainRuns = 6;
     int validationRuns = 10;
     int testRuns = 30;

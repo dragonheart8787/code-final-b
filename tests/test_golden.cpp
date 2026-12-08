@@ -288,3 +288,36 @@ TEST(golden, undesignated_car_takes_people_after_unloading_at_lobby) {
         {"E3 usage", 50, sim.elevator(2).totalUsage},
     });
 }
+
+// The "designated_only" numbers listed in the comment of trajectory 3 above, which
+// were written down before the first execution.
+TEST(golden, same_setting_with_designated_only) {
+    SimulationConfig c = handConfig(1000);
+    c.lobbyBoardingRule = LobbyBoardingRule::DesignatedOnly;
+    Simulation sim(c);
+    sim.placeElevator(0, 2);
+    sim.placeElevator(1, 11);
+    sim.placeElevator(2, 6);
+    sim.setElevatorUsage(0, 100);
+    sim.setElevatorUsage(2, 50);
+    std::vector<Event> events;
+    sim.setEventSink([&](const Event& e) { events.push_back(e); });
+    sim.injectPassenger(2, kLobby);
+    sim.injectPassenger(kLobby, 4);
+    sim.injectPassenger(kLobby, 4);
+    sim.run(8);
+    sim.injectPassenger(kLobby, 6);
+    sim.run(37);
+    verify({
+        {"L1 boards", 23, eventTick(events, EventType::Board, 2, 0)},
+        {"L2 boards", 23, eventTick(events, EventType::Board, 3, 0)},
+        {"L3 boards", 23, eventTick(events, EventType::Board, 4, 0)},
+        {"L1 reaches 5F", 34, eventTick(events, EventType::Alight, 2, 0)},
+        {"L3 reaches 7F", 40, eventTick(events, EventType::Alight, 4, 0)},
+        {"total waiting", 62, sim.stats().waits.sum()},
+        {"total travel", 45, sim.stats().travels.sum()},
+        {"E1 usage", 108, sim.elevator(0).totalUsage},
+        {"E2 usage", 65, sim.elevator(1).totalUsage},
+        {"E3 usage", 50, sim.elevator(2).totalUsage},
+    });
+}

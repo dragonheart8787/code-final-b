@@ -73,7 +73,8 @@ TEST(experiments, scenarios_have_their_documented_shape) {
 
 TEST(experiments, offered_demand_is_identical_for_all_algorithms) {
     const auto results = runBenchmark(smallSpec());
-    CHECK_EQ(results.size(), static_cast<std::size_t>(8 * 8 * 3));
+    // 7 other algorithms plus the two Teacher variants.
+    CHECK_EQ(results.size(), static_cast<std::size_t>(8 * 9 * 3));
     std::map<std::pair<int, std::uint64_t>, std::set<long long>> offered;
     for (const RunResult& r : results) {
         offered[{static_cast<int>(r.scenario), r.seed}].insert(r.metrics.offered);
@@ -128,8 +129,14 @@ TEST(experiments, comparison_against_the_teacher_baseline) {
     const auto results = runBenchmark(spec);
     const auto comparisons = compareWithBaseline(results);
     CHECK(!comparisons.empty());
+    std::set<std::pair<std::string, std::string>> pairs;
+    for (const Comparison& c : comparisons) pairs.insert({c.variant, c.baseline});
+    CHECK_EQ(pairs.size(), static_cast<std::size_t>(3));  // look x 2, teacher default x 1
+    CHECK(pairs.count({"look", "teacher_or_unloading"}) == 1);
+    CHECK(pairs.count({"look", "teacher_designated_only"}) == 1);
     for (const Comparison& c : comparisons) {
-        CHECK(c.algorithm == AlgorithmId::Look);
+        CHECK(c.variant == "look" || c.variant == "teacher_or_unloading");
+        if (c.variant == "teacher_or_unloading") CHECK(c.baseline == "teacher_designated_only");
         CHECK_EQ(c.pairedDifference.n, 4);
         CHECK(std::abs(c.pairedDifference.mean - (c.mean - c.baselineMean)) < 1e-6);
         if (c.baselineMean != 0) {
@@ -139,6 +146,12 @@ TEST(experiments, comparison_against_the_teacher_baseline) {
     }
     spec.algorithms = {AlgorithmId::Look};
     CHECK(compareWithBaseline(runBenchmark(spec)).empty());
+    // A rule fixed by an override yields a single Teacher variant.
+    spec.algorithms = {AlgorithmId::Teacher};
+    spec.overrides = {{"lobbyBoardingRule", "designated_only"}};
+    const auto fixed = runBenchmark(spec);
+    CHECK_EQ(fixed.size(), static_cast<std::size_t>(4));
+    for (const RunResult& r : fixed) CHECK(r.lobbyRule == LobbyBoardingRule::DesignatedOnly);
 }
 
 TEST(experiments, bad_overrides_are_reported) {

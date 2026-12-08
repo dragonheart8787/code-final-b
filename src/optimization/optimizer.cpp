@@ -35,6 +35,7 @@ BenchmarkSpec runsFor(const OptimizerSpec& spec, AlgorithmId algorithm, std::uin
     b.runs = runs;
     b.ticks = spec.ticks;
     b.threads = spec.threads;
+    b.bothTeacherRules = false;  // the objective is normalised by the default rule
     if (weights != nullptr) {
         SimulationConfig c;
         c.weights = *weights;

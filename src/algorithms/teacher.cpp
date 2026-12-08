@@ -1,6 +1,8 @@
 // Teacher Baseline (assignment section 3.4):
 //   * a call outside 1F gets the nearest eligible car;
-//   * at 1F the eligible car with the lowest usage opens its doors, and only it.
+//   * at 1F the eligible car with the lowest usage is designated to open.
+// Whether another car that unloads at 1F may also take people is the setting
+// lobbyBoardingRule.
 // Ties and eligibility are assumptions, see docs/ASSUMPTIONS.md.
 #include <cstdlib>
 #include <tuple>
@@ -38,8 +40,10 @@ public:
         }
     }
 
-    bool allowsBoarding(const Simulation& sim, int car, int floor) const override {
-        return floor != kLobby || sim.hallAssignee(kLobby) == car;
+    bool allowsBoarding(const Simulation& sim, int car, int floor, bool unloading) const override {
+        if (floor != kLobby || sim.hallAssignee(kLobby) == car) return true;
+        return unloading &&
+               sim.config().lobbyBoardingRule == LobbyBoardingRule::DesignatedOrUnloading;
     }
 };
 
