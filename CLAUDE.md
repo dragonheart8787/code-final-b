@@ -40,6 +40,8 @@ JavaScript 不得實作任何模擬、調度或統計邏輯；需要新資料就
 改動引擎或橋接層後，`web/test/consistency.mjs` 必須逐行一致，不得放寬比較。
 剖面圖（`web/site/building.js`）只能畫引擎狀態：畫面停下時必須與快照一致，不得為重設、讀檔、
 召回或手動操作播放移動過程。
+模擬頁的圖形全部由程式繪製，不引用外部圖片、字型、圖示庫；漸層、陰影、圓角只在 `sim.css`、
+`pixel.js`、`building.js` 放寬。使用者提供的參考圖不得提交到 repo。
 `scripts/check_site.py` 檢查頁面的設計與隱私限制。部署只從 `main`，由 `pages.yml` 執行。
 
 ## Git

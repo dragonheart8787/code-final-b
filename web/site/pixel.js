@@ -1,63 +1,13 @@
-// Pixel art made in code: two bitmap fonts, passengers, speech bubbles, icons
-// and the scenery. No image, font or icon file is loaded. Nothing here knows
-// anything about the simulation.
+// Pixel art made in code: passengers, faces, icons and the scenery. No image,
+// font or icon file is loaded. Nothing here knows anything about the simulation.
 "use strict";
 
 window.Pixel = (function () {
-    // ---- bitmap fonts: rows from top to bottom, "1" = lit ------------------
-    const SMALL = {  // 3 x 5
-        0: "111101101101111", 1: "010110010010111", 2: "111001111100111", 3: "111001111001111",
-        4: "101101111001001", 5: "111100111001111", 6: "111100111101111", 7: "111001001010010",
-        8: "111101111101111", 9: "111101111001111", A: "010101111101101", B: "110101110101110",
-        C: "011100100100011", E: "111100110100111", F: "111100110100100", "+": "000010111010000",
-        "-": "000000111000000", " ": "000000000000000",
-    };
-    const LARGE = {  // 5 x 7
-        0: "01110100011001110101110011000101110", 1: "00100011000010000100001000010001110",
-        2: "01110100010000100010001000100011111", 3: "11110000010000101110000010000111110",
-        4: "00010001100101010010111110001000010", 5: "11111100001111000001000011000101110",
-        6: "00110010001000011110100011000101110", 7: "11111000010001000100010000100001000",
-        8: "01110100011000101110100011000101110", 9: "01110100011000101111000010001001100",
-        A: "01110100011000111111100011000110001", B: "11110100011000111110100011000111110",
-        C: "01110100011000010000100001000101110", E: "11111100001000011110100001000011111",
-        F: "11111100001000011110100001000010000", L: "10000100001000010000100001000011111",
-        T: "11111001000010000100001000010000100", V: "10001100011000110001100010101000100",
-        "+": "00000001000010011111001000010000000", "-": "00000000000000011111000000000000000",
-        " ": "00000000000000000000000000000000000",
-    };
-    const FONTS = { small: { glyphs: SMALL, w: 3, h: 5 }, large: { glyphs: LARGE, w: 5, h: 7 } };
-
-    const textWidth = (value, font, scale) =>
-        Math.max(0, String(value).length * (FONTS[font].w + 1) - 1) * (scale || 1);
-
-    function eachPixel(value, x, y, font, scale, visit) {
-        const f = FONTS[font];
-        [...String(value)].forEach((character, i) => {
-            const bits = f.glyphs[character] || f.glyphs[" "];
-            for (let k = 0; k < bits.length; k++) {
-                if (bits[k] === "1") {
-                    visit(x + (i * (f.w + 1) + k % f.w) * scale, y + Math.floor(k / f.w) * scale);
-                }
-            }
-        });
-    }
-
-    // Path data for an SVG <path>, so that text stays crisp at any scale.
-    function textPath(value, x, y, font, scale) {
-        let d = "";
-        eachPixel(value, x, y, font, scale || 1, (px, py) => {
-            d += `M${px} ${py}h${scale || 1}v${scale || 1}h-${scale || 1}z`;
-        });
-        return d;
-    }
-
     function box(ctx, x, y, w, h, colour) {
         ctx.fillStyle = colour;
         ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
     }
     const dot = (ctx, x, y, colour) => box(ctx, x, y, 1, 1, colour);
-    const drawText = (ctx, value, x, y, font, colour, scale) =>
-        eachPixel(value, x, y, font, scale || 1, (px, py) => box(ctx, px, py, scale || 1, scale || 1, colour));
 
     function canvas(w, h) {
         const c = document.createElement("canvas");
@@ -162,56 +112,37 @@ window.Pixel = (function () {
         });
     }
 
-    // A rider seen through the doors: head, and a chest carrying the symbol of
-    // the destination floor.
-    const BUST = { w: 7, h: 14 };
-    function bust(id, symbol) {
+    // A rider seen through the doors: the head only. The chest and the floor
+    // wanted are drawn by building.js, so that the letter stays sharp.
+    function head(id) {
         const v = variant(id);
-        return sprite("b" + v + "/" + symbol, BUST.w, BUST.h, (ctx) => {
+        return sprite("h" + v, 7, 5, (ctx) => {
             const p = look(v);
             box(ctx, 1, 0, 5, 2, p.hair);
-            box(ctx, 1, 2, 5, 3, p.skin);
-            if (p.style === 1 || p.style === 2) { box(ctx, 0, 1, 1, 5, p.hair); box(ctx, 6, 1, 1, 5, p.hair); }
-            if (p.style === 3) box(ctx, 0, 1, 7, 1, p.shirt);
-            dot(ctx, 2, 3, "#1c1512");
-            dot(ctx, 4, 3, "#1c1512");
-            box(ctx, 0, 5, 7, 9, p.shirt);
-            dot(ctx, 3, 5, "#efe9dc");
-            box(ctx, 1, 6, 5, 7, "#1f1b30");
-            drawText(ctx, symbol, 2, 7, "small", "#ffe9a8");
+            box(ctx, 1, 1, 5, 4, p.skin);
+            box(ctx, 1, 0, 5, 1, p.hair);
+            dot(ctx, 1, 1, p.hair);
+            if (p.style === 1 || p.style === 2) { box(ctx, 0, 1, 1, 4, p.hair); box(ctx, 6, 1, 1, 4, p.hair); }
+            if (p.style === 3) { box(ctx, 1, 0, 5, 2, p.shirt); box(ctx, 5, 1, 2, 1, p.shirt); }
+            dot(ctx, 2, 2, "#1c1512");
+            dot(ctx, 4, 2, "#1c1512");
         });
     }
+    const shirt = (id) => look(variant(id)).shirt;
 
-    // ---- speech bubble: direction, destination, face of the waiting time ----
-    const BUBBLE = { w: 23, h: 10 };
+    // ---- the three faces of the waiting time ---------------------------------
     const FACE = ["#63c466", "#f2c14e", "#ee6a55"];
-    function face(ctx, x, y, level) {
-        box(ctx, x + 1, y, 4, 6, FACE[level]);
-        box(ctx, x, y + 1, 6, 4, FACE[level]);
-        const ink = "#2a1c18";
-        dot(ctx, x + 1, y + 1, ink);
-        dot(ctx, x + 4, y + 1, ink);
-        if (level === 0) { dot(ctx, x + 1, y + 3, ink); dot(ctx, x + 4, y + 3, ink); box(ctx, x + 2, y + 4, 2, 1, ink); }
-        if (level === 1) box(ctx, x + 1, y + 4, 4, 1, ink);
-        if (level === 2) { box(ctx, x + 2, y + 3, 2, 1, ink); dot(ctx, x + 1, y + 4, ink); dot(ctx, x + 4, y + 4, ink); }
-    }
-    const ARROW_UP = ["00100", "01110", "11111", "01110", "01110", "00000"];
-    function bubble(label, up, level) {
-        return sprite(`s${label}${up ? 1 : 0}${level}`, BUBBLE.w, BUBBLE.h, (ctx) => {
-            box(ctx, 1, 0, 21, 8, "#2a2236");
-            box(ctx, 0, 1, 23, 6, "#2a2236");
-            box(ctx, 1, 1, 21, 6, "#f9f3e3");
-            box(ctx, 10, 7, 3, 2, "#2a2236");
-            box(ctx, 10, 7, 3, 1, "#f9f3e3");
-            dot(ctx, 11, 8, "#f9f3e3");
-            dot(ctx, 11, 9, "#2a2236");
-            const rows = up ? ARROW_UP : [...ARROW_UP].reverse();
-            const colour = up ? "#14804a" : "#b53a2a";
-            rows.forEach((row, y) => [...row].forEach((bit, x) => {
-                if (bit === "1") dot(ctx, 2 + x, 1 + y, colour);
-            }));
-            drawText(ctx, label, 8, 1, "small", "#231c30");
-            face(ctx, 16, 1, level);
+    function face(level) {
+        return sprite("f" + level, 8, 8, (ctx) => {
+            box(ctx, 2, 0, 4, 8, FACE[level]);
+            box(ctx, 0, 2, 8, 4, FACE[level]);
+            box(ctx, 1, 1, 6, 6, FACE[level]);
+            const ink = "#2a1c18";
+            box(ctx, 2, 2, 1, 2, ink);
+            box(ctx, 5, 2, 1, 2, ink);
+            if (level === 0) { dot(ctx, 1, 4, ink); dot(ctx, 6, 4, ink); box(ctx, 2, 5, 4, 1, ink); }
+            if (level === 1) box(ctx, 2, 5, 4, 1, ink);
+            if (level === 2) { box(ctx, 2, 5, 4, 1, ink); dot(ctx, 1, 6, ink); dot(ctx, 6, 6, ink); }
         });
     }
 
@@ -399,6 +330,16 @@ window.Pixel = (function () {
         }
     }
 
+    // Small screens: a wall, its floor and the lamps. No furniture.
+    function plainStorey(ctx, g, top, floor) {
+        const x = g.interiorX;
+        const w = g.shaftX - x;
+        fade(ctx, x, top, w, floor - top, [[0, "#f6e2ba"], [1, "#d3b287"]]);
+        box(ctx, x, top, w, 2, "#7d6a62");
+        box(ctx, x, floor - 2, w, 2, "#9a7452");
+        for (let lx = x + 14; lx < g.shaftX - 14; lx += 40) ceilingLight(ctx, lx, top + 1);
+    }
+
     // One storey of the interior. `floor` = y of the floor surface.
     function storey(ctx, g, index, top, floor) {
         const x = g.interiorX;
@@ -415,10 +356,9 @@ window.Pixel = (function () {
             box(ctx, x + 14, floor - 19, 2, 19, "#4a4256");
             box(ctx, x + 12, floor - 10, 1, 4, "#4a4256");
             box(ctx, x + 17, floor - 10, 1, 4, "#4a4256");
-            box(ctx, x + 31, floor - 21, 47, 11, "#1c2340");
-            box(ctx, x + 31, floor - 21, 47, 1, "#6b739c");
-            drawText(ctx, "ELEVATE", x + 34, floor - 19, "large", "#f5dfa4");
-            plant(ctx, x + 51, floor, 1);
+            box(ctx, x + 29, floor - 18, 29, 11, "#1c2340");
+            box(ctx, x + 29, floor - 18, 29, 1, "#6b739c");
+            plant(ctx, x + 40, floor, 0);
             for (let px = wall + 6; px < g.shaftX - 4; px += 30) {
                 box(ctx, px, floor - 8, 1, 8, "#c9a44e");
                 dot(ctx, px, floor - 9, "#f2d27a");
@@ -444,7 +384,11 @@ window.Pixel = (function () {
     // Everything that never changes while the window keeps its size.
     function scenery(ctx, g) {
         ctx.imageSmoothingEnabled = false;
-        sky(ctx, g);
+        if (g.compact) {
+            fade(ctx, 0, 0, g.width, g.height, [[0, "#141b3c"], [1, "#323665"]]);
+        } else {
+            sky(ctx, g);
+        }
         const ground = g.height - g.groundH;
         const right = g.shaftX + g.shaftW * g.count;
         // street
@@ -459,7 +403,8 @@ window.Pixel = (function () {
         for (let i = 0; i < g.floors; i++) {
             const floor = g.floorLine(i);
             const top = floor - g.floorH + g.slab;
-            storey(ctx, g, i, top, floor);
+            if (g.compact) plainStorey(ctx, g, top, floor);
+            else storey(ctx, g, i, top, floor);
             box(ctx, g.left, top - g.slab, g.interiorX - g.left, g.floorH, "#252c4c");
             box(ctx, g.interiorX - 2, top - g.slab, 2, g.floorH, "#12162a");
             box(ctx, g.left - 4, floor, g.shaftX - g.left + 4, 1, "#9ea2b8");
@@ -483,20 +428,16 @@ window.Pixel = (function () {
             }
         }
         box(ctx, right, g.top - 4, 3, bottom - g.top + 4, "#575d76");
-        // machine room with the car number plates
+        // machine room: building.js writes the car numbers on these plates
         for (let i = 0; i < g.count; i++) {
             const x = g.shaftX + i * g.shaftW;
-            box(ctx, x + 1, 1, g.shaftW - 2, g.top - 5, "#4c5169");
+            box(ctx, x + 1, 1, g.shaftW - 2, 15, "#4c5169");
             box(ctx, x + 1, 1, g.shaftW - 2, 1, "#8a90a8");
-            box(ctx, x + Math.floor(g.shaftW / 2) - 5, 16, 10, 3, "#2d3145");
-            const label = "E" + (i + 1);
-            const w = textWidth(label, "large", 1);
-            const px = x + Math.floor((g.shaftW - w) / 2);
-            box(ctx, px - 4, 3, w + 8, 11, "#10202a");
-            drawText(ctx, label, px, 5, "large", "#7ff0c4");
+            box(ctx, x + g.shaftW / 2 - 9, 3, 20, 11, "#10202a");
         }
         box(ctx, g.left - 4, bottom + g.slab - 1, right - g.left + 11, 3, "#161a2c");
 
+        if (g.compact) return;
         // greenery and street lamps on both sides of the building
         tree(ctx, g.left - 16, ground + 3, 30, 21);
         streetLamp(ctx, g.left - 9, ground + 3);
@@ -506,5 +447,5 @@ window.Pixel = (function () {
         if (right + 28 < g.width) streetLamp(ctx, right + 27, ground + 3);
     }
 
-    return { PERSON, BUST, BUBBLE, textWidth, textPath, person, bust, bubble, icon, scenery };
+    return { PERSON, person, head, shirt, face, icon, scenery };
 })();

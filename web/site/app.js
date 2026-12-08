@@ -219,6 +219,7 @@
         setText($("flag-mode"), classic ? "Classic Mode" : s.mode === "SANDBOX" ? "Sandbox" : "Advanced Mode");
         setText($("flag-run"), `${s.algorithmName}・${s.scenarioName}・seed ${s.seed}` +
             (s.algorithm === "teacher" ? `・1F ${s.lobbyRule}` : ""));
+        $("flag-run").title = $("flag-run").textContent;
         $("flag-manual").hidden = !s.intervened;
         $("flag-deviation").hidden = s.deviations.length === 0;
         if ($("deviations").dataset.value !== s.deviations.join("\n")) {
@@ -318,11 +319,11 @@
         if (list.dataset.limit === String(limit)) return;
         list.dataset.limit = limit;
         const middle = Math.min(window.BuildingView.WAIT_MIDDLE, limit);
-        const texts = [`0 到 ${middle - 1} tick`, `${middle} 到 ${limit} tick`, `超過 ${limit} tick`];
+        const texts = [`0 到 ${middle - 1}`, `${middle} 到 ${limit}`, `超過 ${limit}`];
         list.replaceChildren(...texts.map((text, level) => {
             const item = element("li");
             const image = element("img");
-            image.src = window.Pixel.bubble("1F", false, level);
+            image.src = window.Pixel.face(level);
             image.alt = "";
             item.append(image, element("span", text));
             return item;
@@ -490,7 +491,8 @@
         }
         $("drawer-close").addEventListener("click", () => openPage(""));
         $("live-switch").addEventListener("click", () => act(() => engine.algorithm($("live-algorithm").value)));
-        const covered = () => ($("legend-panel").hidden ? 24 : 142);
+        // On a small screen the legend lies over the building instead of beside it.
+        const covered = (compact) => (compact ? 0 : $("legend-panel").hidden ? 24 : 142);
         scene = window.BuildingView.create($("scene"), $("scene-back"), $("scene-box"), options.floors, covered);
         $("legend-toggle").addEventListener("click", () => {
             $("legend-panel").hidden = !$("legend-panel").hidden;

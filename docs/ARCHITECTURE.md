@@ -95,7 +95,10 @@ CMake 目標：`elevate_core`（無終端依賴）、`elevate_screens`（繪圖�
 ```
 web/bridge.cpp    C 介面：轉呼叫 ui::Session、引擎、指標、存讀檔，組出 JSON
 web/site/         HTML、CSS、JavaScript（只畫面與轉送操作）
-  building.js     由快照畫 SVG 大樓剖面圖與過場
+  building.js     由快照畫大樓剖面圖與過場（SVG，疊在 canvas 場景上）
+  pixel.js        用程式畫的像素素材：人物、表情、圖示、天空與室內場景
+  app.js          載入引擎、轉送操作、更新頂部列與面板
+  sim.css         模擬頁樣式（比較頁與條款頁用 style.css）
 web/CMakeLists    獨立的建置：emcmake 產生 WASM；原生建置產生重播程式
 web/test/         原生與 WASM 一致性比對
 ```
@@ -104,8 +107,13 @@ web/test/         原生與 WASM 一致性比對
   `optimizer.cpp`（使用 `std::thread`；GitHub Pages 無法設定跨來源隔離標頭，不能用 pthreads）。
 - Classic Mode 的限制只有一份實作：網頁與終端機都經過 `ui::Session`。
 - 桌面版的 CMake 專案沒有改動。
-- 剖面圖需要的唯讀欄位：`ticksPerFloor`；每層候梯者編號；每台車的乘客編號與目的地、
-  `moveRemaining`、`doorRemaining`、`doorElapsed`。
+- 剖面圖需要的唯讀欄位：`ticksPerFloor`、`starvationThreshold`、`metrics.utilization`；每層候梯者
+  編號、已等候 tick 數與停留者編號；每台車的乘客編號與目的地、`moveRemaining`、
+  `doorRemaining`、`doorElapsed`。
+- 圖形全部由程式產生，不載入圖片、字型或圖示檔。像素圖用於場景與人物；樓層、目的樓層、
+  人數等資訊用向量文字，縮放後仍清楚。人物外觀只由乘客編號決定（固定 96 種，圖片快取有上限）。
+- 場景使用固定的格線座標，再依視窗高寬整體縮放。畫面上與模擬有關的元素是 SVG，帶有資料
+  屬性，可以讀回來和快照比對。
 - `building.js` 不呼叫引擎。車廂位置由 `floor`、`direction`、`moveRemaining` 算出；只有兩份
   快照剛好差一個回合、而且是同一次執行時才播過場，其餘直接顯示新狀態。誰走進或走出車廂
   由乘客編號在兩份快照間的變化決定。
