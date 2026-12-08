@@ -161,6 +161,7 @@ TEST(system, add_passenger_respects_the_cap) {
     CHECK(!sim.addPassenger(-1));
     CHECK(!sim.addPassenger(12));
     CHECK_EQ(sim.activeCount(), 3);
+    CHECK_EQ(sim.stats().offered, sim.stats().spawned + sim.stats().rejected);
 }
 
 TEST(system, save_and_load_continue_identically) {
@@ -296,4 +297,38 @@ TEST(system, extreme_sandbox_configurations) {
     Simulation empty(c);
     empty.run(100);
     CHECK_EQ(empty.activeCount(), 0);
+}
+
+TEST(system, random_configurations_stay_consistent_and_never_deadlock) {
+    // Invariants are validated each tick; afterwards everybody must get home.
+    for (std::uint64_t trial = 1; trial <= 400; ++trial) {
+        Draw draw(mixKey(trial, 4242));
+        SimulationConfig c = classicConfig(trial);
+        c.algorithm = static_cast<AlgorithmId>(trial % kAlgorithmCount);
+        c.building.elevators = draw.range(1, kMaxElevators);
+        c.building.capacity = draw.range(1, 12);
+        c.building.ticksPerFloor = draw.range(1, 4);
+        c.building.populationCap = draw.range(1, 120);
+        c.building.minDoorTicks = draw.range(1, 4);
+        c.building.doorTenthsPerPerson = draw.range(0, 20);
+        c.traffic.arrivalsMax = draw.range(0, 5);
+        c.traffic.arrivalPercent = draw.range(0, 100);
+        c.traffic.stayMin = draw.range(1, 30);
+        c.traffic.stayMax = c.traffic.stayMin + draw.range(0, 50);
+        c.traffic.returnPercent = draw.range(60, 100);
+        c.traffic.initialPopulation = draw.range(0, c.building.populationCap);
+        c.traffic.burstPeriod = draw.percent(30) ? draw.range(20, 200) : 0;
+        c.traffic.burstSize = draw.range(0, 30);
+        c.traffic.burstFloor = draw.range(1, 11);
+        c.traffic.failurePerMille = draw.percent(30) ? draw.range(1, 20) : 0;
+        c.traffic.failureDuration = draw.range(1, 80);
+        CHECK(validateConfig(c).empty());
+        Simulation sim(c);
+        sim.run(400);
+        sim.stopArrivals();
+        // Bursts and failures are scheduled by the traffic: switch to a calm one.
+        sim.setScenario(ScenarioId::Low);
+        for (int t = 0; t < 40000 && sim.activeCount() > 0; ++t) sim.step();
+        CHECK_EQ(sim.activeCount(), 0);
+    }
 }

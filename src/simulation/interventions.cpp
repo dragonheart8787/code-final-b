@@ -32,7 +32,9 @@ bool Simulation::addPassenger(int floor) {
     record(InterventionType::AddPassenger, floor);
     // Manual people have their own key space: they never change external demand.
     const std::uint64_t key = mixKey(config_.seed, stream::kManual, 0, ++manualCounter_);
+    ++stats_.offered;  // keeps offered == admitted + rejected
     if (active_ >= config_.building.populationCap) {
+        ++stats_.rejected;
         emit(EventType::Reject, floor);
         return false;
     }
