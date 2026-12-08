@@ -86,6 +86,7 @@
   因此重跑結果不是事前登記的盲測。
 - 修改前的結果保留在 git 歷史：結果 commit `cdcffc8`（程式版本 `dec7042`）。例如
   `git show cdcffc8:experiments/results/main/summary.csv`。
+- 重跑使用的程式版本是 `3a2025e`；前後差異見 BENCHMARK_REPORT 第 10 節。
 
 ## 條件
 
@@ -143,5 +144,5 @@ python scripts/make_charts.py
 ```
 
 每筆結果的 `commit` 欄是 CMake 設定當下的版本（設定前工作區要乾淨，否則會標 `-dirty`）。
-以 Linux g++ 15 重跑主實驗，2160 筆除 `commit` 欄外與 Windows MSVC 的結果完全相同。這是本次兩組工具鏈的實測，不保證任何編譯器或最佳化旗標
+以 Linux g++ 15 重跑主實驗（`3a2025e`），2160 筆除 `commit` 欄外與 Windows MSVC 的結果完全相同。這是本次兩組工具鏈的實測，不保證任何編譯器或最佳化旗標
 （例如啟用 FMA 時 Cost 系列的浮點運算可能不同）都一致。

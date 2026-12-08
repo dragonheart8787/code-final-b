@@ -91,6 +91,8 @@ claude.ai 上的 Claude 對話審查發現、使用者轉交。Classic、seed 1�
   這種同分，新舊程式的 state hash 逐 tick 相同；seed 1 自 tick 19 起不同。
 - `tests/test_golden.cpp` 開頭的規則 R5 記的是推導當時的規則（同分比車號），沒有改寫；
   現行規則見 ASSUMPTIONS B20。
+- 以種子 4000–4029 重跑實驗（`3a2025e`）：其他 7 種策略逐筆相同；Teacher 彙總指標變化
+  在判定標準內沒有實質差異，主要結論不變（BENCHMARK_REPORT 第 10 節）。
 
 ### 目前狀態
 

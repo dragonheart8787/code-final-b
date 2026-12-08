@@ -126,15 +126,15 @@ Normal 情境，含未完成的平均候梯時間：
 
 | 策略 | 平均候梯 | 相對 Teacher or_unloading | 相對 Teacher designated_only |
 |---|---|---|---|
-| Teacher or_unloading | 117.9 | — | 改善 35.8% |
-| Teacher designated_only | 183.5 | — | — |
-| FCFS | 106.7 | 改善 9.5% | 改善 41.8% |
-| LOOK | 117.7 | 改善 0.1%（無差異） | 改善 35.9% |
-| Cost-Based | 117.8 | 改善 0.0%（無差異） | 改善 35.8% |
+| Teacher or_unloading | 117.5 | — | 改善 36.2% |
+| Teacher designated_only | 184.0 | — | — |
+| FCFS | 106.7 | 改善 9.1% | 改善 42.0% |
+| LOOK | 117.7 | 無差異（−0.2%） | 改善 36.0% |
+| Cost-Based | 117.8 | 無差異（−0.3%） | 改善 36.0% |
 
-- 壅塞情境中，與 Teacher designated_only 的差距 97%～100% 來自該 1F 解讀。
+- 壅塞情境中，與 Teacher designated_only 的差距 98%～101% 來自該 1F 解讀。
 - 相對 Teacher or_unloading，LOOK／Cost 等只在非壅塞情境明顯較好（evening、low 約
-  +33%～+37%，event 約 +9%～+10%）；morning、lunch 的 P95 反而較差。
+  +33%～+36%，event 約 +10%～+11%）；morning、lunch 的 P95 反而較差。
 - 老師的 Normal 人流**超過三台電梯的運能**：系統長期頂在 150 人上限。
 - Predictive 在低流量多花使用量卻沒有降低候梯時間；權重最佳化沒有改善主要指標。
 

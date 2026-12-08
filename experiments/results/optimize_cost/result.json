@@ -1,12 +1,12 @@
 {
-  "commit": "dec7042",
+  "commit": "3a2025e",
   "algorithm": "cost",
   "ticks": 5000,
   "train_seeds": [1000, 1005],
   "validation_seeds": [2000, 2009],
   "test_seeds": [4000, 4029],
   "candidates": 149,
-  "selected": {"wEta": 0.48612224, "wLoad": 0.2861257, "wDirection": 0.49143716, "wStops": 0.13217002, "wUsage": 0.27891448, "wDistance": 0.76054127, "wWaiting": 2.4896166, "agingThreshold": 166},
-  "test_objective_default": 0.84801445,
-  "test_objective_selected": 0.83888115
+  "selected": {"wEta": 0.48612224, "wLoad": 0.2861257, "wDirection": 0.49143716, "wStops": 0.13217002, "wUsage": 0.27891448, "wDistance": 0.76054127, "wWaiting": 4.9792332, "agingThreshold": 166},
+  "test_objective_default": 0.85132726,
+  "test_objective_selected": 0.84114482
 }

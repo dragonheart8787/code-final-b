@@ -49,7 +49,7 @@ elevate --seed 7
 1. 和哪一種 Teacher 比，結論完全不同。相對 Teacher designated_only，LOOK 等策略平均
    候梯短 33%～58%；相對 Teacher or_unloading（預設），壅塞情境幾乎沒有差別，只有低負載
    的 evening、low 還好三成多、event 約一成。
-2. 壅塞情境的差距 97%～100% 來自那一條 1F 解讀，不是調度演算法本身。
+2. 壅塞情境的差距幾乎全部（98%～101%）來自那一條 1F 解讀，不是調度演算法本身。
 3. Predictive 和權重最佳化沒有帶來明顯好處；沒有實作強化學習。
 
 ## 備案
